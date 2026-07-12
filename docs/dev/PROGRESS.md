@@ -10,9 +10,14 @@ milestone that retires it).
 |---|---|---|
 | M1 | Bedrock — scaffold, rng/fixed/calendar, modifier stack, tick pipeline, simHash | **done** |
 | M2 | Cartography — 24-region content, spread graph, Groundwork, region stats, Reach/Grip/Heat | **done** (content as typed TS, zod lands M7) |
-| M3 | The Living Map — Pixi map, HUD, scheduler, tokens | not started |
-| M4 | The Quiet Loop — IP pipeline, Windfalls/Flashpoints, 8 Operations, Exposure phases, Cohesion, verdicts | **core sim done**; Doctrines purchase UI + 2 trees, sheets, autosave UX pending |
+| M3 | The Living Map — Pixi map, HUD, scheduler, tokens | **done (v0)** — procedural map geometry (SVG artist pass at M9), 800 ms recolors, pan/zoom, picking, HUD chrome, keyboard map subset |
+| M4 | The Quiet Loop — IP pipeline, Windfalls/Flashpoints, 8 Operations, Exposure phases, Cohesion, verdicts | **playable** — full loop start-to-verdict in browser; Doctrines purchase UI + Media/Economy trees still pending (Doctrines/Network tabs locked) |
 | M5-M12 | | not started |
+
+Playable today: `npm install && npx vite` → name your organization, pick a
+difficulty, tap a first foothold, and run the world at 1×/2×/4×. Verified
+end-to-end with a scripted Playwright drive (title → select → 51 days →
+region panel → org/world sheets).
 
 What runs today: a full headless deterministic simulation of Orbis — `newGame()` +
 `runTick()` over 1,400 days with commands (launch/abort operations, collect

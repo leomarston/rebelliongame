@@ -1,10 +1,10 @@
 # VEIL — 11 UI Components & Motion
 
 > **Owns (per canon §7):** the component library, design tokens, tooltips, popup presentation, every transition timing and curve, map FX, haptics, and in-app notifications. Every transition **named** in `10-ui-screens.md` §0.4 gets its duration, curve, and reduced-motion variant here. Nothing in this document changes what a screen *contains* — only how it looks, moves, and sounds when touched.
-> **Consumes:** canon §5.6 map color language (exact hexes, 800 ms ease rule, pulse reservation), §5.7 Dossier noir art direction; `10-ui-screens.md` (screen registry S-01…S-13, layer model L0–L4, UI-T01 layout metrics, UI-T02 queue policy, UI-T06 HUD thresholds, Transition Name Registry, locked/loading/error conventions); `04-influence-economy.md` §1.1/§4.3–4.5 (flyups, Windfall hit geometry, 250 ms collapse, `coin` cue, saturation coin-stack); `09-news-feed.md` NEWS-T07 (ticker constants; the category glyph set is delegated here); `03-simulation.md` §9 (Windfall/Flashpoint timing, escalation clocks, dormancy); `06-resistance.md` (disclosure ladder, telegraph rings, Liberated definition, network filaments); `07-politics-elections.md` §6 (report layout, +/− effect-line convention).
-> **Feeds:** `12-audio.md` (the cue-name → interaction map in §7 — audio owns every cue's content, mix, and priority ducking; this doc owns *which interaction fires which named cue*), `15-architecture.md` (token file format, animation layer, FX budget), `16-balancing.md` (every `TUNING:` table here), `10-ui-screens.md` (fulfils its §15 handoff list: registry timings, long-press threshold, ticker crawl details, colorblind pattern art, reduced-motion variants, InkSettle, SealPress, FieldRefuse).
+> **Consumes:** canon §5.6 map color language (exact hexes, 800 ms ease rule, pulse reservation), §5.7 Dossier noir art direction; `10-ui-screens.md` (screen registry S-01…S-13, layer model L0–L4, UI-T01 layout metrics, UI-T02 queue policy, UI-T06 HUD thresholds, Transition Name Registry, locked/loading/error conventions); `04-influence-economy.md` §1.1/§4.3–4.5 (flyups, Windfall hit geometry, 250 ms collapse, `coin` cue — canonical ID `stg.map.windfall` per `12` §0.1, saturation coin-stack); `09-news-feed.md` NEWS-T07 (ticker constants; the category glyph set is delegated here); `03-simulation.md` §9 (Windfall/Flashpoint timing, escalation clocks, dormancy); `06-resistance.md` (disclosure ladder, telegraph rings, Liberated definition, network filaments); `07-politics-elections.md` §6 (report layout, +/− effect-line convention).
+> **Feeds:** `12-audio.md` (the cue-ID → interaction map in §7 — audio owns every cue's content, mix, and priority ducking, plus the §0.1 cue ID grammar; this doc owns *which interaction fires which cue ID*), `15-architecture.md` (token file format, animation layer, FX budget), `16-balancing.md` (every `TUNING:` table here), `10-ui-screens.md` (fulfils its §15 handoff list: registry timings, long-press threshold, ticker crawl details, colorblind pattern art, reduced-motion variants, InkSettle, SealPress, FieldRefuse).
 
-> New Canon: everything in this document that prior canon does not state is hereby New Canon — the full token set and its hex values, the five named easing curves, the duration ladder, the font candidates and role names, the icon grid and chip containers, the ticker category glyph set, the component state recipes (including the Excluded doctrine-node state and Rival pairs), AcquireStamp, the tooltip timings, the Contested blend formula, the gold-rim shader and RimShine, the Flashpoint pulse constants, the Windfall idle breathe, SpreadArc, ChainBreak, the popup inter-presentation gap, the full reduced-motion table, the Reinked colorblind palette, the screen-reader policies, the sound-cue names, the haptic patterns, and the FX performance budget. Each section repeats a `> New Canon:` marker at its point of decision.
+> New Canon: everything in this document that prior canon does not state is hereby New Canon — the full token set and its hex values, the five named easing curves, the duration ladder, the font candidates and role names, the icon grid and chip containers, the ticker category glyph set, the component state recipes (including the Excluded doctrine-node state and Rival pairs), AcquireStamp, the tooltip timings, the Contested blend formula, the gold-rim shader and RimShine, the Flashpoint pulse constants, the Windfall idle breathe, SpreadArc, ChainBreak, the popup inter-presentation gap, the full reduced-motion table, the Reinked colorblind palette, the screen-reader policies, the sound-cue bindings, the haptic patterns, and the FX performance budget. Each section repeats a `> New Canon:` marker at its point of decision.
 
 ---
 
@@ -182,7 +182,7 @@ Global rules: entries use Settle or Stamp; exits use Slip at the next-shorter du
 
 ## 3. Component library
 
-Every component lists its states and cites its cue names (§7). Metrics not restated here come from `10` UI-T01.
+Every component lists its states and cites its cue IDs (§7). Metrics not restated here come from `10` UI-T01.
 
 ### 3.1 Buttons
 
@@ -196,11 +196,11 @@ TUNING: **CMP-T01 — Button states**
 | pressed | fill `gold-deep`; scale 0.97, `dur-fast` Snap | fill `gold-wash` at 2×; scale 0.97 | scale 0.97 | scale 0.96, `dur-fast` |
 | disabled | fill `surface-3`, text `text-low`; reason renders inline or as hover card — never a silent dead button (10 §6.3) | outline `line-1`, text `text-low` | n/a | n/a |
 | locked | embossed recipe: contrast 40%, 1 px inner shadow `surface-0` at 60%, Seal-chip wax glyph top-right; focusable, not activatable (10 §0.6) | same | same | n/a |
-| cooldown | conic-gradient wipe of `surface-0` at 45% sweeping clockwise, granularity 1 game day; remaining-days numeral `type-num-m` centered; input ignored, `ui-deny` on tap | same | n/a | n/a |
+| cooldown | conic-gradient wipe of `surface-0` at 45% sweeping clockwise, granularity 1 game day; remaining-days numeral `type-num-m` centered; input ignored, `sfx.ui.deny` on tap | same | n/a | n/a |
 | active (tab only) | — | — | text `text-hi` + 2 px `gold` underline; underline **slides** between tabs, `dur-standard` Snap | — |
 
-- **Press feedback (all buttons).** Trigger: pointer-down. Effect: scale 0.97 (0.96 big-nav) over `dur-fast` Snap; release rebound `dur-fast`; cue `ui-tap` on activation, `ui-deny` on disabled/locked/cooldown tap. UI surface: everywhere. Interactions: haptics (§7.2 light on activation); audio (`12` owns cue content); accessibility (§6.3 — pressed state also sets `aria-pressed` where stateful).
-- **ORG leak flash** (consumes `10` UI-T06 "red flash"). Trigger: `03` §6.3 leak/defection event. Effect: one 600 ms `crimson` wash over the ORG button (opacity 0 → 0.5 → 0, Tide) + badge nudge ±3 px, 2 oscillations — a discrete flash, not a pulse (canon §5.6). UI surface: ORG big-nav button. Interactions: Cohesion (`03` §6.3 is the emitter), news feed (`09` prints the leak headline the same tick), audio (cue `counter-warn`).
+- **Press feedback (all buttons).** Trigger: pointer-down. Effect: scale 0.97 (0.96 big-nav) over `dur-fast` Snap; release rebound `dur-fast`; cue `sfx.ui.tap` on activation, `sfx.ui.deny` on disabled/locked/cooldown tap. UI surface: everywhere. Interactions: haptics (§7.2 light on activation); audio (`12` owns cue content); accessibility (§6.3 — pressed state also sets `aria-pressed` where stateful).
+- **ORG leak flash** (consumes `10` UI-T06 "red flash"). Trigger: `03` §6.3 leak/defection event. Effect: one 600 ms `crimson` wash over the ORG button (opacity 0 → 0.5 → 0, Tide) + badge nudge ±3 px, 2 oscillations — a discrete flash, not a pulse (canon §5.6). UI surface: ORG big-nav button. Interactions: Cohesion (`03` §6.3 is the emitter), news feed (`09` prints the leak headline the same tick), audio (cue `sfx.hud.counter_warn`).
 
 > New Canon: CMP-T01, the cooldown conic-wipe presentation, the embossed-lock recipe values, and the 600 ms ORG leak flash.
 
@@ -221,7 +221,7 @@ TUNING: **CMP-T02 — Counter chip behavior**
 | Exposure phase underline | none (The Quiet Phase) / `ember` (The Pattern Phase) / `crimson` (The Reckoning), 2 px (10 UI-T06) |
 | Exposure numeral color | `text-hi`; `crimson-text` at Exposure ≥ 80 |
 
-- **Counter update.** Trigger: `04` §1.1 credit/debit event (IP) or daily diff (Exposure). Effect: table above. UI surface: bottom HUD chips. Interactions: Windfall economy (`04` — every credit arrives via CounterFlyup §4.5), Exposure phases (`03` §6.1 thresholds 40/80 drive the underline), screen reader (§6.4 announcement policy), audio (cues `flyup-credit`/`flyup-debit`/`counter-warn`).
+- **Counter update.** Trigger: `04` §1.1 credit/debit event (IP) or daily diff (Exposure). Effect: table above. UI surface: bottom HUD chips. Interactions: Windfall economy (`04` — every credit arrives via CounterFlyup §4.5), Exposure phases (`03` §6.1 thresholds 40/80 drive the underline), screen reader (§6.4 announcement policy), audio (cues `sfx.hud.ip_credit`/`sfx.hud.ip_debit`/`sfx.hud.counter_warn`).
 
 > New Canon: CMP-T02 (the 300 ms tween, bump, blink, and ≥80 crimson numeral).
 
@@ -256,7 +256,7 @@ TUNING: **CMP-T04 — Doctrine node states**
 | **Capstone sealed** | T5 wax-seal overlay until the tree's gate is met (10 §6.4) |
 
 - **Rival pairs.** Trigger: a Doctrine tree declares two nodes as an either/or pair in its `upgrades/*.md` file; purchasing one sets the other Excluded permanently for the run. Effect: the Excluded recipe above; the strike draws over `dur-standard` on the rival's purchase. UI surface: constellation + both hover cards (each names its rival before purchase: "Rival: <node>"). Interactions: IP economy (`04` — Excluded nodes leave their cost permanently unspendable, sharpening build choices), balancing (`16` consolidates which pairs exist per tree), info panel (10 §6.4 trade-off line hosts the rival warning).
-- **AcquireStamp** (the purchase animation). Trigger: ACQUIRE tap validates (10 §6.4 re-validation). Effect, timeline: t0 IP debit + CounterFlyup launches from the ACQUIRE button toward the node; t+100 ms hex interior ink-floods radially over `dur-standard` Settle; t+240 ms gold rim stamps in — ring scale 1.2 → 1.0, Stamp curve, `dur-standard`, one 48 px gold flash at 40% fading `dur-standard`; t+360 ms outgoing prereq lines ignite one by one, 120 ms each, 60 ms stagger, and each newly Available node brightens once for `dur-standard` (no loop). Cue `acquire-stamp`; haptic medium. UI surface: S-05 Doctrines tab. Interactions: IP pipeline (`04` §1.1 debit flyup), Reach/Grip/Heat (footer bars move with delta ghosts the same event), Operative pool (nodes granting `+1` Operative also bump the ORG badge, 10 UI-T06), audio (`12`).
+- **AcquireStamp** (the purchase animation). Trigger: ACQUIRE tap validates (10 §6.4 re-validation). Effect, timeline: t0 IP debit + CounterFlyup launches from the ACQUIRE button toward the node; t+100 ms hex interior ink-floods radially over `dur-standard` Settle; t+240 ms gold rim stamps in — ring scale 1.2 → 1.0, Stamp curve, `dur-standard`, one 48 px gold flash at 40% fading `dur-standard`; t+360 ms outgoing prereq lines ignite one by one, 120 ms each, 60 ms stagger, and each newly Available node brightens once for `dur-standard` (no loop). Cue `sfx.org.node_purchase` for T1–T3 nodes, `stg.org.doctrine_major` for T4–T5 (`12` AUD-T09/AUD-T08); haptic medium. UI surface: S-05 Doctrines tab. Interactions: IP pipeline (`04` §1.1 debit flyup), Reach/Grip/Heat (footer bars move with delta ghosts the same event), Operative pool (nodes granting `+1` Operative also bump the ORG badge, 10 UI-T06), audio (`12`).
 
 > New Canon: CMP-T04, the Excluded state, Rival pairs, and the AcquireStamp timeline.
 
@@ -275,7 +275,7 @@ TUNING: **CMP-T05 — Popup frame metrics**
 | Report table row | 32 px; vessel arrow `gold`; "margin of record" watermark: diagonal, `type-ui-xs`, 8% alpha (07 §4, player-only) |
 | Dossier edge tab | 48×96 px (40×88 mobile, UI-T01), newest on top, max 3 (10 UI-T02) |
 
-- **Choice presentation.** Trigger: a choice popup becomes front-most (10 §1.6 queue). Effect: `scrim-choice`, StampLand, auto-pause (10 §1.4), keyboard focus to Option A, cue `stamp-land` then silence (one stinger per presentation — 10 §1.6). Tap-outside/Esc → DossierTuck (`dur-emphasis` Settle: the card morphs — translate + scale — into its right-edge tab; cue `dossier-tuck`). UI surface: L3. Interactions: events (`08` PE-T02 pending cap and auto-resolve countdown render in the header), pause semantics (`10` §1.4 stored-speed restore), audio (`12` ducks the music bed while `scrim-choice` is up).
+- **Choice presentation.** Trigger: a choice popup becomes front-most (10 §1.6 queue). Effect: `scrim-choice`, StampLand, auto-pause (10 §1.4), keyboard focus to Option A, cue `sfx.ui.popup_stamp` then silence (one stinger per presentation — 10 §1.6). Tap-outside/Esc → DossierTuck (`dur-emphasis` Settle: the card morphs — translate + scale — into its right-edge tab; cue `sfx.ui.dossier_tuck`). UI surface: L3. Interactions: events (`08` PE-T02 pending cap and auto-resolve countdown render in the header), pause semantics (`10` §1.4 stored-speed restore), audio (`12` ducks the music bed while `scrim-choice` is up).
 
 ### 3.6 Toast / notification
 
@@ -290,7 +290,7 @@ TUNING: **CMP-T06 — Toasts**
 | Variants | info (glyph `teal-bright`) · warning (`ember`) · error (`crimson-bright`) · SealPress achievement (Seal chip + SealPress animation §5.1; tap opens S-10 focused, 10 §11) |
 | Tap | performs the toast's named action (RETRY, open S-10) or dismisses |
 
-- Trigger: system events (autosave failure, Ctrl+S confirm, achievement earn, Cipher copied). Effect: table. UI surface: L4, above bottom HUD, never covering the ORG/WORLD buttons. Interactions: achievements (`13` earn events arrive as SealPress toasts), save system (10 UI-T11 confirms and failures), audio (cues `toast-in`, `seal-press`, `ledger-fault`).
+- Trigger: system events (autosave failure, Ctrl+S confirm, achievement earn, Cipher copied). Effect: table. UI surface: L4, above bottom HUD, never covering the ORG/WORLD buttons. Interactions: achievements (`13` earn events arrive as SealPress toasts), save system (10 UI-T11 confirms and failures), audio (cues `sfx.ui.toast_in`, `stg.meta.achievement`, `sfx.ui.error_toast`).
 
 ### 3.7 Tooltip and hover-card system
 
@@ -346,7 +346,7 @@ TUNING: **CMP-T09 — Graph frame**
 | Draw-in | on GraphExpand, lines draw left → right over 600 ms Settle, once; areas fade in the last 240 ms |
 | Spread Summary | not a time series: continent-grouped table (10 §7.3) using CMP-T08 rows + SpreadArc-styled route-flow arrows (static, §4.6 art) |
 
-- Trigger: GraphExpand from a Data/Statistics row. Effect: table above; buffers per `10` UI-T08 (1 sample/day, LTTB decimation to 720). UI surface: full-screen L2. Interactions: statistics (`13` reuses these views scoped to the run, 10 §12), Exposure phases (`03` §6.1 thresholds paint the bands), news (`09` exposé headlines are the usual authors of pip days), audio (cues `graph-open`/`graph-close`).
+- Trigger: GraphExpand from a Data/Statistics row. Effect: table above; buffers per `10` UI-T08 (1 sample/day, LTTB decimation to 720). UI surface: full-screen L2. Interactions: statistics (`13` reuses these views scoped to the run, 10 §12), Exposure phases (`03` §6.1 thresholds paint the bands), news (`09` exposé headlines are the usual authors of pip days), audio (cues `sfx.ui.graph_open`/`sfx.ui.graph_close`).
 
 > New Canon: CMP-T09, the month tick abbreviations, the 600 ms draw-in, and the phase-band washes.
 
@@ -432,7 +432,7 @@ TUNING: **FX-T02 — Contested blend**
 - **Trigger:** region enters **Controlled** (Influence ≥ 90 AND Resistance < 10, canon §3.2).
 - **Effect:** a signed-distance-field pass over the region polygon renders, at rest: a solid `gold` rim in the 0–2.5 px band from the edge; an outer glow 2.5–8 px falling from 25% alpha to 0 (exponential falloff); a 1 px `gold-bright` inner bevel at 30% alpha. On the promotion moment only, **RimShine** plays: a 60 px highlight band inclined 35° sweeps once along the polygon's bounding box over 700 ms Settle, brightening the rim to `gold-bright` as it passes. No looping animation — the rim is static at rest (canon §5.6 pulse reservation).
 - **UI surface:** L0, above the fill, below markers.
-- **Interactions:** victory tracking (`03` step 12d — the rim is the visible Silent Hegemony/Mandate of Silence ledger on the map), Windfall economy (`04` — promotion to Controlled is a milestone spawn; the RimShine and the bubble appear together), audio (cue `rim-shine`, once), demotion (losing Controlled removes rim via a 240 ms fade, no reverse sweep).
+- **Interactions:** victory tracking (`03` step 12d — the rim is the visible Silent Hegemony/Mandate of Silence ledger on the map), Windfall economy (`04` — promotion to Controlled is a milestone spawn; the RimShine and the bubble appear together), audio (cue `stg.region.controlled`, once), demotion (losing Controlled removes rim via a 240 ms fade, no reverse sweep).
 
 TUNING: **FX-T03 — Controlled rim**
 | Constant | Value |
@@ -447,9 +447,9 @@ TUNING: **FX-T03 — Controlled rim**
 ### 4.4 Flashpoint pulse
 
 - **Trigger:** Flashpoint marker active (`03` §9.2 spawns; one marker per region, count badge stacks).
-- **Effect:** core dot 10 px `crimson-bright`; a ring expands from 12 px to 26 px radius while fading 0.85 → 0; core scales 1.0 → 1.15 → 1.0 over the first 400 ms of each cycle. Period **1,600 ms**; when the escalation clock is ≤ 2 days, period tightens to **1,000 ms** (urgency without changing color). **Dormant** (after 3 escalations, `03` SIM-T25): pulse stops entirely; static ember-tinted dot at 55% opacity, still tappable. Telegraph ring (`06` §5): a static `ember` ring at 30 px radius, 2 px — never pulsing — while a Revealed heavy action is telegraphed; Concord synchronized weeks tint member Flashpoints' telegraph rings amber (`06` §8). Count badge: 14 px pill, `type-ui-xs`, top-right of the core.
+- **Effect:** core dot 10 px `crimson-bright`; a ring expands from 12 px to 26 px radius while fading 0.85 → 0; core scales 1.0 → 1.15 → 1.0 over the first 400 ms of each cycle. Period **1,600 ms**; when the escalation clock is ≤ 2 days, period tightens to **1,000 ms** (urgency without changing color). **Dormant** (after 3 escalations, `03` SIM-T25): pulse stops entirely; static ember-tinted dot at 55% opacity, still tappable. Telegraph ring (`06` §3.1): a static `ember` ring at 30 px radius, 2 px — never pulsing — while a telegraphed heavy action is visible per `06` §3.1/RES-T13 (Revealed on every difficulty; Casual's Suspected visibility floor also draws the ring, without action text — the hover card keeps `06`'s "activity spike" wording); Concord synchronized weeks tint member Flashpoints' telegraph rings amber (`06` §8). Count badge: 14 px pill, `type-ui-xs`, top-right of the core.
 - **UI surface:** L0 marker layer; hover card shows source type, escalation clock, count (10 §5).
-- **Interactions:** escalation clocks (`03` SIM-T25 drives the ≤ 2-day tempo change), Resistance telegraphs (`06` §5/§10 ring visibility gated by detection state), keyboard cycling (`F` MapFocus per 10 §1.5), audio (cues `flash-spawn` on spawn, `flash-escalate` on each escalation — never per pulse cycle).
+- **Interactions:** escalation clocks (`03` SIM-T25 drives the ≤ 2-day tempo change), Resistance telegraphs (`06` §3.1/§10 ring visibility gated by detection state and the RES-T13 visibility floor), keyboard cycling (`F` MapFocus per 10 §1.5), audio (cues `sfx.map.flashpoint_spawn` on spawn, `sfx.map.flashpoint_escalate` on each escalation — never per pulse cycle).
 
 TUNING: **FX-T04 — Flashpoint pulse**
 | Constant | Value |
@@ -467,8 +467,8 @@ TUNING: **FX-T04 — Flashpoint pulse**
 Hit geometry, pointer-down collection, merging, and the 250 ms collapse are `04` §4.3's (consumed unchanged). This section owns the art and motion around them.
 
 - **Idle breathe.** Trigger: Windfall active. Effect: scale oscillates 1.00 ↔ 1.05 on a 2,400 ms sine; vertical bob ±2 px, same period, 90° phase offset; a glint highlight sweeps the bubble once every 5,000 ms over 300 ms. Saturated state (`04` §4.4 dimmed coin-stack): idle motion off, 60% opacity, static. Decay days (final 5, ECO-T04): a thin arc depletes around the bubble, one segment per remaining day. UI surface: L0 marker layer. Interactions: Windfall value (`04` §4 tooltip data), keyboard focus (`Z` cycling puts the 2 px gold ring on the focused bubble, 10 §1.5), canon pulse reservation (Windfalls are one of the two sanctioned pulsing elements).
-- **Collect burst.** Trigger: pointer-down inside the hit circle or Enter on focus (`04` §4.3). Effect: the `04` 250 ms collapse plays as scale 1.0 → 1.25 → 0 (Stamp then Slip); simultaneously 8 gold particles (3–5 px) burst 24–40 px outward over 350 ms, fading and shrinking; a ring flash expands 36 → 64 px over 250 ms at 40% → 0; cue `coin` (04-named); haptic light. UI surface: L0. Interactions: IP pipeline (`04` §1.1 credit), CounterFlyup below, auto-collect (`04` §4.5 automations play the same burst at 60% particle count with the ledger-stamp icon).
-- **CounterFlyup.** Trigger: any IP credit or debit (`04` §1.1 — bubbles, objectives, milestones, purchases, op launches). Effect: a `+N` (`gold`, `type-ui-l` tnum) or `−N` (`text-low`) numeral travels a quadratic bézier from source to the IP chip (credits) or chip to sink (debits) over **600 ms Snap**, arc lift 12% of chord length; on arrival the chip bumps (CMP-T02) and the value tween runs. Concurrency: max 6 in flight; further credits in the same window **merge** — one flyup carries the summed value. UI surface: L4 (DOM, above sheets — a credit earned under an open sheet still lands on the chip). Interactions: Windfalls/objectives/milestones (`04` sources), Doctrine purchases (§3.4 AcquireStamp debit), audio (`flyup-credit`/`flyup-debit`, debounced 150 ms), reduced motion (§5.5 — instant credit + chip flash only).
+- **Collect burst.** Trigger: pointer-down inside the hit circle or Enter on focus (`04` §4.3). Effect: the `04` 250 ms collapse plays as scale 1.0 → 1.25 → 0 (Stamp then Slip); simultaneously 8 gold particles (3–5 px) burst 24–40 px outward over 350 ms, fading and shrinking; a ring flash expands 36 → 64 px over 250 ms at 40% → 0; cue `stg.map.windfall` (the canonical ID of `04`'s "coin", `12` §0.1); haptic light. UI surface: L0. Interactions: IP pipeline (`04` §1.1 credit), CounterFlyup below, auto-collect (`04` §4.5 automations play the same burst at 60% particle count with the ledger-stamp icon).
+- **CounterFlyup.** Trigger: any IP credit or debit (`04` §1.1 — bubbles, objectives, milestones, purchases, op launches). Effect: a `+N` (`gold`, `type-ui-l` tnum) or `−N` (`text-low`) numeral travels a quadratic bézier from source to the IP chip (credits) or chip to sink (debits) over **600 ms Snap**, arc lift 12% of chord length; on arrival the chip bumps (CMP-T02) and the value tween runs. Concurrency: max 6 in flight; further credits in the same window **merge** — one flyup carries the summed value. UI surface: L4 (DOM, above sheets — a credit earned under an open sheet still lands on the chip). Interactions: Windfalls/objectives/milestones (`04` sources), Doctrine purchases (§3.4 AcquireStamp debit), audio (`sfx.hud.ip_credit`/`sfx.hud.ip_debit`, debounced 150 ms), reduced motion (§5.5 — instant credit + chip flash only).
 
 TUNING: **FX-T05 — Windfall and flyup motion**
 | Constant | Value |
@@ -479,7 +479,7 @@ TUNING: **FX-T05 — Windfall and flyup motion**
 | Ring flash | 36 → 64 px, 250 ms, 40% → 0 |
 | Flyup flight | 600 ms Snap, arc lift 12% of chord |
 | Flyup concurrency | 6; overflow merges values into one flyup |
-| Cue debounce | `flyup-*` 150 ms |
+| Cue debounce | `sfx.hud.ip_credit`/`sfx.hud.ip_debit` 150 ms |
 
 > New Canon: FX-T05 in full (the 250 ms collapse and hit rules remain `04`'s).
 
@@ -488,7 +488,7 @@ TUNING: **FX-T05 — Windfall and flyup motion**
 - **Trigger:** a region enters Foothold **via route spread** (the `03` EMIT diff names the source edge) or an Infiltrate Operation resolves success into a new region; crimson variant when Resistance spreads to a new region **and** the destination network is at least Suspected (`06` §10 — Hidden emits nothing, ever).
 - **Effect:** 5 ink-mote particles (2–4 px) travel the route as a quadratic arc lifted 12% of chord, 900 ms each, 80 ms stagger, trailing a 200 ms fade; color `green` at 80% (influence) or `crimson` at 80% (resistance variant). Arcs crossing a chokepoint (Maylaru Straits, Qassara Canal, Kestrel Air Hub) hold 120 ms at the gate glyph before continuing — the world's doors are visible. On arrival the destination region's edge glows once for `dur-standard`.
 - **UI surface:** L0, above fills, below markers.
-- **Interactions:** spread graph (`02` adjacency/routes define the path geometry), chokepoints (`02` §6 gate status — a closed gate spawns no arc because no spread occurred), Resistance disclosure (`06` gates the crimson variant), audio (cue `arc-whisper`, max 1 per 2,000 ms), reduced motion (§5.5 — arcs off; destination edge-glow only).
+- **Interactions:** spread graph (`02` adjacency/routes define the path geometry), chokepoints (`02` §6 gate status — a closed gate spawns no arc because no spread occurred), Resistance disclosure (`06` gates the crimson variant), audio (cue `sfx.map.arc_whisper`, max 1 per 2,000 ms), reduced motion (§5.5 — arcs off; destination edge-glow only).
 
 TUNING: **FX-T06 — SpreadArc**
 | Constant | Value |
@@ -497,15 +497,15 @@ TUNING: **FX-T06 — SpreadArc**
 | Travel / stagger / trail | 900 ms / 80 ms / 200 ms fade |
 | Arc lift | 12% of chord |
 | Chokepoint hold | 120 ms |
-| Cue rate cap | `arc-whisper` ≤ 1 per 2,000 ms |
+| Cue rate cap | `sfx.map.arc_whisper` ≤ 1 per 2,000 ms |
 
 > New Canon: SpreadArc and FX-T06.
 
 ### 4.7 Stamps and overlays — Liberated, Collapse, DONE
 
-- **ChainBreak (Liberated stamp).** Trigger: region enters **Liberated** (`06` §"Liberated": everDominated, Influence < 10 while Resistance ≥ 40). Effect: the broken-chain icon (canon §3.2) stamps at the region centroid — scale 1.6 → 1.0 with rotation −8° → 0°, 280 ms Stamp; a crimson splash ring expands 20 → 56 px over 400 ms at 35% → 0; the icon persists at 20 px beside the region label; fill lerps to `#d64541` per §4.1. Cue `chain-break`; haptic heavy. UI surface: L0 + Region panel LIBERATED banner (10 §8). Interactions: Resistance (`06` emits the event and the `res.liberated` headline via `09`), end-of-game report (`13` liberation count), Eradication defeat tracking (`03` — Liberated regions are Influence < 10 by definition).
+- **ChainBreak (Liberated stamp).** Trigger: region enters **Liberated** (`06` §"Liberated": everDominated, Influence < 10 while Resistance ≥ 40). Effect: the broken-chain icon (canon §3.2) stamps at the region centroid — scale 1.6 → 1.0 with rotation −8° → 0°, 280 ms Stamp; a crimson splash ring expands 20 → 56 px over 400 ms at 35% → 0; the icon persists at 20 px beside the region label; fill lerps to `#d64541` per §4.1. Cue `stg.region.liberated`; haptic heavy. UI surface: L0 + Region panel LIBERATED banner (10 §8). Interactions: Resistance (`06` emits the event and the `res.liberated` headline via `09`), end-of-game report (`13` liberation count), Eradication defeat tracking (`03` — Liberated regions are Influence < 10 by definition).
 - **Collapse overlay.** Trigger: Stability < 10 (canon §3.2). Effect: fill desaturates to `#3a3f47` via the §4.1 lerp while a crack texture fades in over 800 ms as 3 mask reveals staggered 120 ms; overlay persists until Stability ≥ 10. UI surface: L0. Interactions: WSI/World Collapse defeat (`03` §6.2 — 12 simultaneous overlays is the losing screen's look), events (`08` crisis chains are the usual authors), colorblind assist (crack texture is already a non-color cue; no extra pattern needed).
-- **DONE stamp (objective chips)** and **OUTCOME seals (op history)**: ink-stamp motif — scale 1.3 → 1.0, 240 ms Stamp, 2° settle rotation, `grain` pressed through at 10%. Trigger: objective completion (`04` §9) / op resolution (`03` §7). Interactions: IP pipeline (DONE fires the reward flyup), audio (cue `stamp-land` at 70% for these minor stamps).
+- **DONE stamp (objective chips)** and **OUTCOME seals (op history)**: ink-stamp motif — scale 1.3 → 1.0, 240 ms Stamp, 2° settle rotation, `grain` pressed through at 10%. Trigger: objective completion (`04` §9) / op resolution (`03` §7). Interactions: IP pipeline (DONE fires the reward flyup), audio (cue `sfx.ui.popup_stamp` at 70% for these minor stamps).
 
 TUNING: **FX-T07 — Stamps and overlays**
 | Constant | Value |
@@ -529,27 +529,27 @@ TUNING: **MOT-T03 — Transition timings**
 | Transition | Duration | Curve | Motion recipe | Cue (§7) |
 |---|---|---|---|---|
 | TitleDissolve | 480 ms | Settle | crossfade + `grain` dissolve | — |
-| SheetRise | 320 ms | Settle | translateY 24 → 0 + fade 0 → 1 | `veil-rise` |
-| SheetDrop | 240 ms | Slip | translateY 0 → 16 + fade 1 → 0 | `veil-drop` |
+| SheetRise | 320 ms | Settle | translateY 24 → 0 + fade 0 → 1 | `sfx.ui.sheet_open` |
+| SheetDrop | 240 ms | Slip | translateY 0 → 16 + fade 1 → 0 | `sfx.ui.sheet_close` |
 | VeilDim | 320 ms | Settle | map: `veil-desat` + `veil-blur` + `veil-tint` in, parallel with SheetRise | — |
 | VeilLift | 240 ms | Settle | reverse, parallel with SheetDrop | — |
-| TabSlide | 240 ms | Snap | content 16 px directional slide + crossfade; underline slides same clock | `tab-flick` |
-| PanelDock | 240 ms | Snap | translateX −48 → 0 + fade | `panel-dock` |
-| PanelRetract | 200 ms | Slip | reverse | `panel-retract` |
-| TickerUnfurl | 320 ms | Settle | archive drops from top bar: translateY −24 + fade; masthead ink-draws over the last 160 ms | `paper-slip` |
+| TabSlide | 240 ms | Snap | content 16 px directional slide + crossfade; underline slides same clock | `sfx.ui.tab_switch` |
+| PanelDock | 240 ms | Snap | translateX −48 → 0 + fade | `sfx.ui.panel_dock` |
+| PanelRetract | 200 ms | Slip | reverse | `sfx.ui.panel_retract` |
+| TickerUnfurl | 320 ms | Settle | archive drops from top bar: translateY −24 + fade; masthead ink-draws over the last 160 ms | `sfx.ui.ticker_unfurl` |
 | TickerFurl | 240 ms | Slip | reverse | — |
-| StampLand | 240 ms | Stamp | scale 1.12 → 1.0, rotate −1.5° → 0, fade 0 → 1; scrim fades in parallel | `stamp-land` (reports: `gavel`) |
+| StampLand | 240 ms | Stamp | scale 1.12 → 1.0, rotate −1.5° → 0, fade 0 → 1; scrim fades in parallel | `sfx.ui.popup_stamp` (reports: `stg.election.*`) |
 | PopupFade | 200 ms | Slip | fade + scale 1.0 → 0.98 | — |
-| DossierTuck | 280 ms | Settle | translate + scale morph into 48×96 edge tab | `dossier-tuck` |
-| DossierPull | 280 ms | Settle | reverse; re-pauses per 10 §1.4 | `dossier-pull` |
-| GraphExpand | 320 ms | Settle | shared-element rect morph from row to full-screen; draw-in follows (CMP-T09) | `graph-open` |
-| GraphCollapse | 240 ms | Slip | reverse morph | `graph-close` |
+| DossierTuck | 280 ms | Settle | translate + scale morph into 48×96 edge tab | `sfx.ui.dossier_tuck` |
+| DossierPull | 280 ms | Settle | reverse; re-pauses per 10 §1.4 | `sfx.ui.dossier_pull` |
+| GraphExpand | 320 ms | Settle | shared-element rect morph from row to full-screen; draw-in follows (CMP-T09) | `sfx.ui.graph_open` |
+| GraphCollapse | 240 ms | Slip | reverse morph | `sfx.ui.graph_close` |
 | MapFocus | 400–800 ms | Tide | camera pan+zoom; duration = 400 + 0.4 × distance-px, clamped 800 | — |
-| BubbleBurst | 250 ms (+350 particles) | Stamp/Slip | per FX-T05 (collapse duration is `04`'s) | `coin` |
-| CounterFlyup | 600 ms | Snap | per FX-T05 | `flyup-credit` / `flyup-debit` |
-| FieldRefuse | 240 ms | linear | translateX shake ±6 px, 3 oscillations; `crimson` underline flash 400 ms | `refuse` |
-| ReportIris | 900 ms + 400 ms | Tide | iris-close vignette to `surface-0`, then report fades in 400 ms | `iris-close` |
-| SealPress | 280 ms + 120 ms | Stamp | seal scale 1.5 → 1.0; radial crack lines draw 120 ms after landing | `seal-press` |
+| BubbleBurst | 250 ms (+350 particles) | Stamp/Slip | per FX-T05 (collapse duration is `04`'s) | `stg.map.windfall` |
+| CounterFlyup | 600 ms | Snap | per FX-T05 | `sfx.hud.ip_credit` / `sfx.hud.ip_debit` |
+| FieldRefuse | 240 ms | linear | translateX shake ±6 px, 3 oscillations; `crimson` underline flash 400 ms | `sfx.ui.refuse` |
+| ReportIris | 900 ms + 400 ms | Tide | iris-close vignette to `surface-0`, then report fades in 400 ms | `stg.meta.report` |
+| SealPress | 280 ms + 120 ms | Stamp | seal scale 1.5 → 1.0; radial crack lines draw 120 ms after landing | `stg.meta.achievement` |
 | InkSettle | 600 ms/loop | Tide | paper-noise shimmer at 8% with vertical settle gradient; content fades in 120 ms when ready | — |
 
 > New Canon: every duration/curve/recipe pairing above.
@@ -559,7 +559,7 @@ TUNING: **MOT-T03 — Transition timings**
 - **Trigger:** any L2 sheet opens (10 §0.1 — L2 is exclusive; opening one closes the previous).
 - **Effect:** VeilDim and SheetRise run in parallel (320 ms); inside the sheet, the tab bar renders at t0 and content zones fade+rise 8 px each with a 40 ms stagger, max 3 staggers (later zones pop with the third). When a sheet replaces another: outgoing SheetDrop (240 ms) and incoming SheetRise overlap by 120 ms — total sheet-to-sheet 440 ms, and the veil never lifts between them. Footer bars (IP + Reach / Grip / Heat) render at t0 with no stagger — the Director's vitals never arrive late.
 - **UI surface:** L2 + L0 filter.
-- **Interactions:** pause semantics (`10` §1.4 — S-10/S-11/S-12 auto-pause lands on the same frame SheetRise starts), autosave (`03` SIM-T01 fires on sheet close, after SheetDrop completes, never blocking it), audio (`veil-rise`/`veil-drop`, one per transition).
+- **Interactions:** pause semantics (`10` §1.4 — S-10/S-11/S-12 auto-pause lands on the same frame SheetRise starts), autosave (`03` SIM-T01 fires on sheet close, after SheetDrop completes, never blocking it), audio (`sfx.ui.sheet_open`/`sfx.ui.sheet_close`, one per transition).
 
 ### 5.3 Popup queue choreography
 
@@ -579,7 +579,7 @@ TUNING: **MOT-T04 — Popup choreography**
 
 ### 5.4 Micro-interactions
 
-Global, cheap, everywhere: press scale 0.97 `dur-fast` (§3.1); hover fills `dur-micro`; focus ring appears instantly (never animated — assistive tech needs it now); chevron nudges 2 px; toggle knobs slide `dur-fast` Snap; checkbox/radio stamps fill with a `dur-fast` ink dot. Speed-control change: the active speed chip underlines with a `dur-fast` slide; pause stamps a 1 px gold frame around the date display for the duration of the pause (cue `tick-pause`/`tick-resume`/`tick-speed`).
+Global, cheap, everywhere: press scale 0.97 `dur-fast` (§3.1); hover fills `dur-micro`; focus ring appears instantly (never animated — assistive tech needs it now); chevron nudges 2 px; toggle knobs slide `dur-fast` Snap; checkbox/radio stamps fill with a `dur-fast` ink dot. Speed-control change: the active speed chip underlines with a `dur-fast` slide; pause stamps a 1 px gold frame around the date display for the duration of the pause (cues `sfx.hud.pause` on pause, `sfx.hud.resume` on pause release, `sfx.hud.speed_shift` on speed change).
 
 ### 5.5 Reduced motion
 
@@ -710,63 +710,64 @@ TUNING: **AXS-T04 — Live announcement policies**
 
 ## 7. Sound hooks and haptics
 
-`12-audio.md` owns every cue's sound, mix, priority, and ducking. This section owns the **binding**: which interaction fires which named cue, with rate limits. Cue names are New Canon except `coin` (`04` §4.3) and `teletype` (`09` §7), which are honored as named.
+`12-audio.md` owns every cue's sound, mix, priority, and ducking — and, per its §0.1, the cue ID grammar: every ID below is a `class.domain.name` cue ID, and code, this document, and `12` must use identical IDs. This section owns the **binding**: which interaction fires which cue ID, with rate limits. `04` §4.3's "coin" and `09` §7's teletype are carried under their canonical IDs `stg.map.windfall` and `stg.news.teletype` (`12` §0.1). Every cue ID below is defined in `12`'s inventory (AUD-T08/AUD-T09); per `12` §0.1, a cue referenced here but undefined there is a build defect.
 
 TUNING: **SND-T01 — Cue bindings**
-| Interaction (emitter) | Cue name | Rate limit |
+| Interaction (emitter) | Cue ID (12 §0.1 grammar) | Rate limit |
 |---|---|---|
-| Any button/row/chip activation | `ui-tap` | 1 per 80 ms |
-| Disabled / locked / cooldown tap | `ui-deny` | 1 per 250 ms |
-| Sheet open / close (SheetRise / SheetDrop) | `veil-rise` / `veil-drop` | per transition |
-| Tab change (TabSlide) | `tab-flick` | per transition |
-| Region panel open / close | `panel-dock` / `panel-retract` | per transition |
-| News archive open (TickerUnfurl) | `paper-slip` | per transition |
-| Popup arrival (StampLand, info/choice) | `stamp-land` | 1 per presentation (10 §1.6) |
-| Election / succession / congress report arrival | `gavel` | 1 per presentation |
-| Choice option confirmed | `choice-commit` | per resolve |
-| Choice set aside / restored | `dossier-tuck` / `dossier-pull` | per transition |
-| Doctrine purchase (AcquireStamp) | `acquire-stamp` | per purchase |
-| IP credit / debit flyup | `flyup-credit` / `flyup-debit` | 1 per 150 ms (merged flyups = one cue) |
-| Windfall collected (manual or auto) | `coin` (04) | per collection |
-| Windfall merge (04 §4.3) | `bubble-merge` | per merge |
-| Flashpoint spawn / escalation | `flash-spawn` / `flash-escalate` | per event, never per pulse cycle |
-| Region enters Controlled (RimShine) | `rim-shine` | per promotion |
-| Region enters Liberated (ChainBreak) | `chain-break` | per event |
-| Other derived-state change (promotion/demotion) | `state-shift` | 1 per 500 ms, batched ticks fire once |
-| SpreadArc arrival | `arc-whisper` | 1 per 2,000 ms |
-| Graph open / close | `graph-open` / `graph-close` | per transition |
-| Achievement earn (SealPress) | `seal-press` | per earn |
-| Toast appears | `toast-in` | 1 per 300 ms |
-| Pause / resume / speed change | `tick-pause` / `tick-resume` / `tick-speed` | per change |
-| Rejected input (FieldRefuse) | `refuse` | per refusal |
-| Storage / sim fault dialog | `ledger-fault` | per fault |
-| End-of-game entry (ReportIris) | `iris-close` | once |
-| Ticker T0 priority-1 item | `teletype` (09) | 09's cap: max 3/day |
-| Exposure amber blink / ORG leak flash / IP amber | `counter-warn` | 1 per 5,000 ms |
+| Any button/row/chip activation | `sfx.ui.tap` | 1 per 80 ms |
+| Disabled / locked / cooldown tap | `sfx.ui.deny` | 1 per 250 ms |
+| Sheet open / close (SheetRise / SheetDrop) | `sfx.ui.sheet_open` / `sfx.ui.sheet_close` | per transition |
+| Tab change (TabSlide) | `sfx.ui.tab_switch` | per transition |
+| Region panel open / close | `sfx.ui.panel_dock` / `sfx.ui.panel_retract` | per transition |
+| News archive open (TickerUnfurl) | `sfx.ui.ticker_unfurl` | per transition |
+| Popup arrival (StampLand, info/choice) | `sfx.ui.popup_stamp` (unless `12` AUD-T08 gives the popup its own stinger — `12` §3.1 override) | 1 per presentation (10 §1.6) |
+| Election / succession / congress report arrival | `stg.election.favorable` / `stg.election.hostile` / `stg.election.mixed` (outcome class per 07 §6) | 1 per presentation |
+| Choice option confirmed | `sfx.ui.choice_commit` | per resolve |
+| Primary commit (LAUNCH an Operation, confirm start region, save, export) | `sfx.ui.confirm` | per commit |
+| Choice set aside / restored | `sfx.ui.dossier_tuck` / `sfx.ui.dossier_pull` | per transition |
+| Doctrine purchase (AcquireStamp) | `sfx.org.node_purchase` (T1–T3) / `stg.org.doctrine_major` (T4–T5) | per purchase |
+| IP credit / debit flyup | `sfx.hud.ip_credit` / `sfx.hud.ip_debit` | 1 per 150 ms (merged flyups = one cue) |
+| Windfall collected (manual or auto) | `stg.map.windfall` (canonical ID of 04's "coin") | per collection |
+| Windfall merge (04 §4.3) | `sfx.map.bubble_merge` | per merge |
+| Flashpoint spawn / escalation | `sfx.map.flashpoint_spawn` / `sfx.map.flashpoint_escalate` | per event, never per pulse cycle |
+| Region enters Controlled (RimShine) | `stg.region.controlled` | per promotion |
+| Region enters Liberated (ChainBreak) | `stg.region.liberated` | per event |
+| Other derived-state change (promotion/demotion) | `stg.region.*` per-state stingers (12 AUD-T08) | 1 per 500 ms, batched ticks fire once |
+| SpreadArc arrival | `sfx.map.arc_whisper` | 1 per 2,000 ms |
+| Graph open / close | `sfx.ui.graph_open` / `sfx.ui.graph_close` | per transition |
+| Achievement earn (SealPress) | `stg.meta.achievement` | per earn |
+| Toast appears | `sfx.ui.toast_in` | 1 per 300 ms |
+| Pause / resume / speed change | `sfx.hud.pause` / `sfx.hud.resume` / `sfx.hud.speed_shift` | per change |
+| Rejected input (FieldRefuse) | `sfx.ui.refuse` | per refusal |
+| Storage / sim fault dialog | `sfx.ui.error_toast` | per fault |
+| End-of-game entry (ReportIris) | `stg.meta.report` | once |
+| Ticker T0 priority-1 item | `stg.news.teletype` (09's teletype) | 09's cap: max 3/day |
+| Exposure amber blink / ORG leak flash / IP amber | `sfx.hud.counter_warn` | 1 per 5,000 ms |
 | Global polyphony | — | max 3 UI cues simultaneous; excess dropped lowest-priority (`12` owns priority order) |
 
-- **Trigger:** the listed interactions. **Effect:** exactly one named cue event on the audio bus per row, within rate limits; the animation never waits for audio. **UI surface:** none (audible). **Interactions:** audio doc (`12` consumes this table as its required cue list), popup queue (`10` §1.6 one-stinger rule enforced here), Windfall economy (`04` `coin` binding preserved), news (`09` teletype cap).
+- **Trigger:** the listed interactions. **Effect:** exactly one named cue event on the audio bus per row, within rate limits; the animation never waits for audio. **UI surface:** none (audible). **Interactions:** audio doc (`12` consumes this table as its required cue list under the §0.1 identical-ID rule), popup queue (`10` §1.6 one-stinger rule enforced here), Windfall economy (`04`'s "coin" preserved as `stg.map.windfall`), news (`09` teletype cap on `stg.news.teletype`).
 
 **Haptics.** Mobile/gamepad-capable browsers via the Vibration API; master toggle "Haptics" lives in the S-12 SOUND group (default ON where supported — handoff noted to `10`).
 
 TUNING: **SND-T02 — Haptic patterns (ms)**
 | Pattern | Vibration | Bound to |
 |---|---|---|
-| light | 10 | `ui-tap` activations, Windfall collect, long-press trigger |
+| light | 10 | `sfx.ui.tap` activations, Windfall collect, long-press trigger |
 | medium | 20 | choice commit, Doctrine purchase, LAUNCH fire |
 | heavy | [30, 40, 30] | ChainBreak, Exposure phase crossing, defeat precursors |
-| deny | [8, 40, 8] | `ui-deny`, FieldRefuse |
+| deny | [8, 40, 8] | `sfx.ui.deny` (disabled/locked/cooldown taps) and `sfx.ui.refuse` (FieldRefuse) |
 | success | [10, 30, 20] | SealPress, victory-track milestones (Controlled promotion) |
 
-> New Canon: every cue name in SND-T01 except `coin` and `teletype`; the 3-cue polyphony cap; SND-T02; the S-12 Haptics toggle.
+> New Canon: the SND-T01 bindings (the cue IDs follow `12` §0.1's grammar; every ID is defined in `12`'s cue inventory AUD-T08/AUD-T09); the 3-cue polyphony cap; SND-T02; the S-12 Haptics toggle.
 
 ---
 
 ## 8. Consolidation and handoffs
 
 - **Numeric authority here:** the thirty-four `TUNING:` tables — TOK-T01…TOK-T06 (§1), MOT-T01…MOT-T05 (§2, §5), CMP-T01…CMP-T10 (§3), FX-T01…FX-T07 (§4), AXS-T01…AXS-T04 (§6), SND-T01/SND-T02 (§7) — consolidate verbatim into `16-balancing.md`.
-- **To `12-audio.md`:** SND-T01 is the binding contract — every cue name listed must exist in the audio inventory; `12` owns content, mix, priority order, and ducking; the one-stinger-per-presentation and polyphony rules are restated there from here.
+- **To `12-audio.md`:** SND-T01 is the binding contract — cue IDs use `12` §0.1's `class.domain.name` grammar and must match its inventory exactly (the identical-ID rule); every bound ID is defined in its AUD-T08/AUD-T09 cue tables; `12` owns content, mix, priority order, and ducking; the one-stinger-per-presentation and polyphony rules are restated there from here.
 - **To `10-ui-screens.md`:** fulfilled handoffs — MOT-T03 timings for all sixteen registry transitions; 350 ms long-press threshold (CMP-T07); ticker crawl details (§3.11); colorblind pattern art (AXS-T02); reduced-motion variants (MOT-T05); InkSettle/SealPress/FieldRefuse recipes (MOT-T03). Flagged for merge review: the Reinked assist level (§6.2) extends 10 §13's patterns-only stance; the S-12 Haptics toggle (§7).
 - **To `09-news-feed.md`:** the ten category glyph names (§1.6), light-sweep recipe, Settle resume ease, and the reduced-motion page-flip mode (§3.11); all crawl constants remain NEWS-T07's.
 - **To `15-architecture.md`:** token export format (§0), FX particle pools and degradation ladder (§5.6), the ARIA mirror-list for the map canvas (§6.4), OKLCH mix utility (§4.1–4.2).
-- **Consumed unchanged (no restatement):** canon §5.6 hexes and the 800 ms rule; `04` §4.3 Windfall hit geometry, pointer-down rule, 250 ms collapse, and the `coin` cue; `10` UI-T01 metrics and UI-T02 queue policy; `07` §6 +/− effect-line convention; `06` disclosure ladder wording; `09` NEWS-T07 ticker constants.
+- **Consumed unchanged (no restatement):** canon §5.6 hexes and the 800 ms rule; `04` §4.3 Windfall hit geometry, pointer-down rule, 250 ms collapse, and the `coin` stinger (bound under its canonical ID `stg.map.windfall`, `12` §0.1); `10` UI-T01 metrics and UI-T02 queue policy; `07` §6 +/− effect-line convention; `06` disclosure ladder wording; `09` NEWS-T07 ticker constants.

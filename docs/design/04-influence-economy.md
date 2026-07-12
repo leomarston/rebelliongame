@@ -60,7 +60,7 @@ TUNING: **ECO-T02 — Direct IP awards**
 | Foothold reached | +2 | region's Influence crosses ≥1 (incl. Groundwork seeding) | once per region, ever |
 | Entrenched reached | +3 | Influence crosses ≥25 | once per region, ever |
 | Organic election win | +3 | friendly outcome (07) in a region with Influence ≥25, **not** produced by a successful Election Levers op | once per region per election cycle |
-| WSI streak | +5, +1 per consecutive window, cap +8 | monthly gate: WSI ≥ 65 on all 30 days of the window | consecutive counter resets on any failing window |
+| WSI streak | +5, +1 per consecutive window, cap +8 | monthly gate: WSI ≥ 65 at the gate's recompute (WSI moves only at monthly gates, SIM-T15); streak = consecutive qualifying gates | consecutive counter resets on any failing gate |
 | Controlled trickle | +1 per Controlled region, cap +5/month | monthly gate: count regions in Controlled state that day | cap prevents late-run flooding |
 
 > New Canon: All five direct awards, amounts, and caps in ECO-T02. Dominated and Controlled promotions award **Windfalls**, not direct credits (§3), matching 03 §9.1's milestone-spawn list.
@@ -93,8 +93,11 @@ TUNING: **ECO-T03 — Windfall base values (IP, before pipeline multipliers)**
 | Crisis event managed (08 flags `crisisManaged`) | 6 | 6 | 6 | no | once per event instance |
 | Model Province (Stability ≥ 80 for 90 consecutive days while Dominated+) | 6 | 6 | 6 | no | once per region, ever |
 | Windfall of Necessity (comeback, §8.2) | 2 × timed value | 2 × timed value | 2 × timed value | no | 60-day cooldown |
+| Newsprint Windfall (lead-story tap, 09 NEWS-T10) | 3 | 3 | 2 | no (own ledger) | 3 per rolling 30 days; ≈ 70–110 IP/run |
 
 > New Canon: The full Windfall value matrix ECO-T03. Timed values taper by Exposure phase (5/4/3); milestone Windfalls are phase-flat and saturation-exempt. Milestone Windfalls **ignore** the 3-slot concurrent cap — SIM-T24's cap gates only the timed roll. The Model Province streak Windfall and its 90-day condition are new.
+
+The Newsprint Windfall row consolidates `09-news-feed.md` NEWS-T10 (its owner) per 09's handoff. It is a ticker tap, not a map bubble: the credit runs pipeline steps 3–5 and 8 only — no regional riders, no saturation tier, no lifetime decay (09 §9.2) — and it never increments the ECO-T05 saturation ledger; its own 3-per-30-days ledger is the throttle.
 
 Atlas riders that scale rows of this table (defined in `02-world-atlas.md`, budgeted in §6.3): Patagora Boom +50% / Currency Wobble −25%; Suvarna Straits Warden +20%; Awran cap-lift and Mbaza Development-rise spawns at 2× standard value; Velgrad/Ashkara/Patagora event options that multiply spawn *chance* (03's roll) rather than value.
 
@@ -195,28 +198,31 @@ TUNING: **ECO-T07 — Doctrine cost ladder (default per tree)**
 
 | Tier | Nodes per tree | Default costs (IP) | Tier subtotal | Gate |
 |---|---|---|---|---|
-| T1 | 4 | 8, 10, 10, 12 | 40 | none |
+| T1 | 5 | 8, 10, 10, 12, 12 | 52 | none |
 | T2 | 4 | 15, 18, 18, 21 | 72 | own ≥2 T1 nodes in this tree |
-| T3 | 4 | 26, 28, 30, 34 | 118 | own ≥2 T2 nodes in this tree |
+| T3 | 3 | 28, 30, 34 | 92 | own ≥2 T2 nodes in this tree |
 | T4 | 2 | 55, 60 | 115 | own ≥2 T3 nodes in this tree |
-| T5 | 1 | 110 | 110 | own both T4 nodes in this tree |
+| T5 | 1 | 124 (authored capstones range 110–130) | 124 | own both T4 nodes in this tree |
 | **Tree total** | **15** | | **455** | |
+
+Shape exception: **Infrastructure** and **Research** use a 5/4/3/2/2 shape — 16 nodes with twin T5 capstones (90 + 92), tree total 474 — declared in their own files and recorded in `16-balancing.md` R-03.
 
 TUNING: **ECO-T08 — Catalog totals**
 
 | Constant | Value |
 |---|---|
 | Trees | 10 (canon §3.4) |
-| Nodes per tree | 15 (4/4/4/2/1) |
-| Catalog nodes | 150 |
-| Default catalog cost | 4,550 IP |
+| Nodes per tree | 15 (5/4/3/2/1); Infrastructure and Research 16 (5/4/3/2/2) |
+| Catalog nodes | 152 |
+| Authored catalog cost | 4,613 IP (INT 451 · SEC 478 · TEC 461 · INF 474 · RSC 474 · MED/CUL/ECN/DIP/ADM 455 each) |
 | Allowed catalog range | 4,200–4,800 (canon §6) |
 | Allowed per-tree range | 420–480 |
 | Per-node latitude for `upgrades/*.md` | ±10%, within canon tier bands |
+| Consolidation | `16-balancing.md` R-03 / BAL-T18a record this shape; ECO-T07's ladder remains the default pricing reference |
 
-> New Canon: 15 nodes per tree in a 4/4/4/2/1 tier shape; the default cost ladder 8/10/10/12 — 15/18/18/21 — 26/28/30/34 — 55/60 — 110 (tree total 455, catalog 4,550); tier gate = own ≥2 nodes of the previous tier in the same tree (T5 requires both T4s).
+> New Canon: 15 nodes per tree in a 5/4/3/2/1 tier shape (Infrastructure and Research: 16 nodes, 5/4/3/2/2); the default cost ladder 8/10/10/12/12 — 15/18/18/21 — 28/30/34 — 55/60 — 124 (default tree total 455; authored catalog 152 nodes / 4,613 IP, per 16 R-03); tier gate = own ≥2 nodes of the previous tier in the same tree (T5 requires both T4s).
 
-A winning player earns ~1,600–1,900 IP (§6) and spends ~1,100–1,300 on Doctrines — roughly **26–29% of the catalog**, i.e., two trees driven deep plus two or three dabbled. The catalog is priced to make "everything" impossible by a factor of ~2.7, per canon intent.
+A winning player earns ~1,600–1,900 IP (§6) and spends ~1,100–1,300 on Doctrines — roughly **24–28% of the catalog**, i.e., two trees driven deep plus two or three dabbled. The catalog is priced to make "everything" impossible by a factor of ~2.7, per canon intent.
 
 ### 5.2 Operation costs (secondary sink, ~28% of lifetime spend)
 
@@ -282,7 +288,7 @@ TUNING: **ECO-T11 — Pacing checkpoints (Standard)**
 | Day 1100 (reference win) | 20 Veld 2044 | 2.00 (endgame milestone cluster) | 1,940 | 1,690 |
 | Day 1400 (slow win) | 20 Novem 2044 | 0.9–1.1 (post-milestone taper) | ≤ 2,000 | ≈ 1,800 |
 
-Checks against canon §6: 900-day fast win ≈ 1,350 earned; 1,100-day median ≈ 1,690; 1,400-day ceiling ≤ 2,000 → all inside **1200–2000** ✓. Catalog 4,550 (ECO-T08) inside 4200–4800 ✓; earn/catalog ratio ≈ 0.37 forces build choices ✓.
+Checks against canon §6: 900-day fast win ≈ 1,350 earned; 1,100-day median ≈ 1,690; 1,400-day ceiling ≤ 2,000 → all inside **1200–2000** ✓. Catalog 4,613 (ECO-T08) inside 4200–4800 ✓; earn/catalog ratio ≈ 0.37 forces build choices ✓.
 
 ### 6.2 Full-run source ledger
 
@@ -307,9 +313,13 @@ TUNING: **ECO-T12 — Lifetime source mix (Standard, Day-1100 reference win, cei
 | Objectives | ~60 × ~5.3 avg | 320 | 16.5% |
 | Comeback events | 0–2 firings | ~12 median | 0.5% |
 | Regional riders (02-owned; dominated by Qassara's monthly yield) | — | ~70 | 3.5% |
-| **Ceiling total** | | **≈ 1,940** | 100% |
+| **Base-ledger ceiling (04-owned sources)** | | **≈ 1,940** | 100% |
+| Newsprint Windfalls (09 NEWS-T10; own 3-per-30-days ledger) | ledger-capped ≤ 9/30 d | +70–110 | — |
+| PE event options, net (08-PE §6.2; class cooldowns + per-run caps) | see 08 | +35–60 | — |
 
-> New Canon: The lifetime source mix and the harvest ceiling ≈ 1,940 / median ≈ 1,690 on the Day-1100 reference run; spend split target Doctrines ~70% / Operations ~28% / event options ~2%.
+Share percentages are of the base ledger. The Newsprint and PE-event streams sit on top of it, alongside the other streams authored after this table (Doctrine `ip.monthly.add` income capped 12/month, Diplomacy Windfalls ≤ 72, Patent Windfalls) — `16-balancing.md` BAL-T17 is the master all-source ledger: theoretical ceiling **≤ 2,150** (unreachable by any single build), design median **≈ 1,780**, still inside canon's 1,200–2,000 band.
+
+> New Canon: The lifetime source mix and the base-ledger harvest ceiling ≈ 1,940 / median ≈ 1,690 on the Day-1100 reference run (all-source master ledger consolidated in 16 BAL-T17, ceiling ≤ 2,150 / median ≈ 1,780); spend split target Doctrines ~70% / Operations ~28% / event options + diplomacy ~2%.
 
 ### 6.3 Regional rider budget (reference — numbers owned by `02-world-atlas.md`)
 
@@ -326,7 +336,7 @@ The ledger's `~70` regional-rider line assumes roughly half these riders are act
 ### 6.4 Spend pacing
 
 **Trigger:** continuous; the model below is the target the tuning defends.
-**Effect / targets:** Day 100 — ~4 T1 nodes + 3–5 cheap ops (~90 IP spent, near-zero float). Day 300 — first T3 node bought; float rarely exceeds 60. Day 600 — one tree at T4, second tree at T2–T3; ops tempo ~1.2 launches/month. Day 1000 — first T5 within reach (110 IP saved across ~2 months of income); ops tempo constrained by surcharge discipline. Endgame — float intentionally rises (Cohesion's IP ≥ 100 payroll bonus makes hoarding a defensive stance during The Reckoning).
+**Effect / targets:** Day 100 — ~4 T1 nodes + 3–5 cheap ops (~90 IP spent, near-zero float). Day 300 — first T3 node bought; float rarely exceeds 60. Day 600 — one tree at T4, second tree at T2–T3; ops tempo ~1.2 launches/month. Day 1000 — first T5 within reach (a 110–130 IP capstone saved across ~2 months of income); ops tempo constrained by surcharge discipline. Endgame — float intentionally rises (Cohesion's IP ≥ 100 payroll bonus makes hoarding a defensive stance during The Reckoning).
 **UI surface:** Doctrines tab shows "income last 30 d" beside cost chips so players can read saving time; end-of-game report (canon §5.5) charts earned vs spent per phase.
 **Interactions:** Cohesion (`03` §6.3), Doctrine gating (ECO-T07), the Reckoning's passive Exposure tick (canon §3.8) which punishes slow endgame saving.
 
@@ -366,7 +376,7 @@ TUNING: **ECO-T13 — Economy difficulty constants**
 4. **Controlled trickle cap** (+5/month) and **WSI streak cap** (+8/window): passive income cannot compound.
 5. **Repeat-op surcharge** (ECO-T10): op tempo gets costlier exactly when the player is rich enough to spam.
 
-**Trigger/Effect/UI:** as per each cited table. **Interactions:** SIM-T24 spawn scaling, Exposure phases (canon §3.8), Doctrine T5 pricing (the 110 IP capstones absorb late float).
+**Trigger/Effect/UI:** as per each cited table. **Interactions:** SIM-T24 spawn scaling, Exposure phases (canon §3.8), Doctrine T5 pricing (the 110–130 IP capstones absorb late float).
 
 ### 8.2 Comeback (springs under the loser)
 
@@ -413,10 +423,10 @@ Each row is a loop someone will try. Closure is normative — implementation mus
 
 **Trigger:** the objectives system activates on Day 2 (after the tutorial's first bubble; `14-tutorial.md` may pin the first three draws for onboarding determinism).
 **Effect:** exactly **3 objective slots**. Each holds one objective: requirement, deadline, reward. Completion credits the reward instantly; the slot then sits on a 5-day cooldown before redrawing. Expiry (deadline passes) forfeits the reward and triggers the same 5-day cooldown — no other penalty. One manual reroll per slot per 30 days (ECO-T13 scales the cooldowns).
-**UI surface:** a collapsible three-chip tray docked above the bottom-center status bar (Main Map HUD); chips show name, one-line requirement, days left, reward. Completed chips stamp "DONE" (ink-stamp motif, canon §5.7) and fire the flyup. The Org sheet → Overview lists the full text.
+**UI surface:** a collapsible three-chip tray docked above the bottom-center status bar (Main Map HUD); chips show name, one-line requirement, days left, reward. Completed chips stamp "DONE" (ink-stamp motif, canon §5.7) and fire the flyup. The Org sheet → Overview lists the full text. The manual reroll surfaces as a **REROLL** button on each chip's expanded card and on each Org sheet → Overview objective row: it shows cooldown days remaining, and while on cooldown renders its disabled-reason inline (e.g., "rerolled 12 days ago — 18 to go") per 10 §6.3's no-dead-buttons pattern; cooldowns per ECO-T15 (difficulty scaling ECO-T13); first-run reveal gated by 14 TUT-T06; layout finalized in `10-ui-screens.md`.
 **Interactions:** rewards route through §1.1 (Casual ×1.25 applies); templates read region states (`03`), elections (`07`), resistance tiers (`06`), and op outcomes (`03` §7); the Regroup comeback objective (§8.2) injects here.
 
-> New Canon: The objectives tray (3 chips above the bottom-center status bar) is added to the Main Map HUD inventory; objective maintenance (progress check, expiry, cooldowns, redraws) runs as tick step **11c**, immediately after Windfall spawns; the SIM-T03 `spawns` stream gains two declared draw sites per redraw (category pick, template pick), drawn in ascending slot order.
+> New Canon: The objectives tray (3 chips above the bottom-center status bar) is added to the Main Map HUD inventory; objective maintenance (progress check, expiry, cooldowns, redraws) runs as tick step **11c**, immediately after Windfall spawns; the SIM-T03 `spawns` stream gains two declared draw sites per redraw (category pick, template pick), drawn in ascending slot order; the REROLL control (expanded chip card + Org Overview objective rows, inline cooldown and disabled-reason) is the reroll mechanic's canonical UI surface.
 
 TUNING: **ECO-T15 — Objective system constants**
 
@@ -467,7 +477,7 @@ TUNING: **ECO-T16 — Objective templates**
 | OBJ-07 | Consolidation | Hearts and Ledgers | Public Confidence ≥70 in an Entrenched+ region | 35 d | 6 | some Entrenched+ region at PC 55–65 |
 | OBJ-08 | Consolidation | Iron Quiet | reduce Resistance to <5 in region `<R>` | 35 d | 9 | bind `<R>` = Entrenched+ region with Resistance 20–40 |
 | OBJ-09 | Consolidation | Gold Rim | promote any region to Controlled (Influence ≥90, Resistance <10) | 60 d | 12 | some region at Influence ≥80 |
-| OBJ-10 | Consolidation | Steady Hand | WSI ≥ 60 on 21 consecutive days | 30 d | 6 | WSI currently 50–65 |
+| OBJ-10 | Consolidation | Steady Hand | WSI ≥ 60 at the next monthly WSI recompute (SIM-T15 — WSI is a step function between gates) | 30 d | 6 | WSI currently 50–65 |
 | OBJ-11 | Suppression | Nip the Bud | eliminate a Cell (tier 1) before it becomes a Movement | 25 d | 4 | a tier-1 cell exists (06) |
 | OBJ-12 | Suppression | Quiet the Square | resolve 2 Flashpoints before their first escalation | 30 d | 6 | ≥1 Flashpoint active |
 | OBJ-13 | Suppression | Decapitate | neutralize a hostile Notable (Leverage Dossier success) | 60 d | 9 | a hostile Notable exists (06/07) |

@@ -16,7 +16,7 @@ Every event in the 08 family (this catalog and its political/economic siblings) 
 
 > New Canon: The eleven-field 08 event template above is the shared standard for all four `08-events-*.md` catalogs. Body text is capped at 3 sentences; flavor at ≤2 sentences per canon §8.6.
 
-Category vocabulary for this catalog (New Canon, used by RSEV-T02 and by `event.weight.mult:<tag>` writers):
+Category vocabulary for this catalog (New Canon, phase-pacing keys consumed by RSEV-T02 only — categories are **not** weightable tags; `event.weight.mult` binds solely to the shared 33-tag registry consolidated in 16 §15):
 
 | Category | Contents |
 |---|---|
@@ -35,7 +35,7 @@ Category vocabulary for this catalog (New Canon, used by RSEV-T02 and by `event.
 
 ### 1.1 Weighted events (the daily roll)
 
-**Trigger:** 03's daily cadence roll (SIM-T26: `P_event = (0.06 + 0.02 × phaseIndex) × K_chaos`, max 1 weighted popup/day). On a hit, one draw on the `events` stream picks from all *eligible* events across the four 08 catalogs, weighted. **Effect:** `weight = classBase (RSEV-T01) × categoryPhaseMult (RSEV-T02) × Π event.weight.mult:<tag> × (K_chaos if the event is Flashpoint-flagged crisis)`. Eligibility = the event's Trigger conditions AND cooldown elapsed AND max/run not reached. **UI surface:** popup queue (canon §5.5); ticker headline on fire. **Interactions:** WSI via K_chaos (03 §6.2); phases via RSEV-T02; Doctrines via `event.weight.mult` writers; every payload lands through the 03 §3 modifier stack.
+**Trigger:** 03's daily cadence roll (SIM-T26: `P_event = (0.06 + 0.02 × phaseIndex) × K_chaos`, max 1 weighted popup/day). On a hit, one draw on the `events` stream picks from all *eligible* events across the four 08 catalogs, weighted. **Effect:** `weight = classBase (RSEV-T01) × categoryPhaseMult (RSEV-T02) × Π event.weight.mult:<tag> × (K_chaos if the event is Flashpoint-flagged crisis)`. `<tag>` ranges over the event's shared-registry tags only (the 33-tag vocabulary of 16 §15 — e.g. `expose`, `crisis`, `incident`); the §0 category names are not tags and enter the weight solely as `categoryPhaseMult`. Eligibility = the event's Trigger conditions AND cooldown elapsed AND max/run not reached. **UI surface:** popup queue (canon §5.5); ticker headline on fire. **Interactions:** WSI via K_chaos (03 §6.2); phases via RSEV-T02; Doctrines via `event.weight.mult` writers; every payload lands through the 03 §3 modifier stack.
 
 ### 1.2 Arc events (deterministic)
 
@@ -1147,7 +1147,7 @@ TUNING: **EVT-RS-60 — effects**
 
 | Choice | Cost | Immediate effect | Delayed / flags |
 |---|---|---|---|
-| A — Break the custody chain | 50 IP; occupies 2 Operatives 10 d | sub-roll P = 0.4: the chain breaks → `exposure.daily.add −0.5` (global) 12 d (a −6.0 walk-down, at the canon net-decline cap); fails → Exposure +5.0 (global), Cohesion −5.000 | none |
+| A — Break the custody chain | 50 IP; occupies 2 Operatives 10 d | sub-roll P = 0.6: the chain breaks → `exposure.daily.add −0.5` (global) 12 d (a −6.0 walk-down, at the canon net-decline cap); fails → Exposure +5.0 (global), Cohesion −5.000 | none |
 | B — Shred and scatter everything | — | `exposure.daily.add −0.3` (global) 20 d; Cohesion −3.000; `inf.growth.mult ×0.9` (global) 20 d (everything pauses to shred) | none |
 | C — Dignity ◄ | — | Cohesion +3.000 (the ranks admire calm) | none |
 

@@ -76,7 +76,7 @@ TUNING: **RES-T02 — Situational spawn modifiers and forced spawns**
 |---|---|---|---|
 | Exposé aftermath | any exposé event or Exposé action resolves in region | +0.06 | 60 d, REFRESH |
 | Exposé echo | region adjacent (any edge) to the exposé's region | +0.03 | 30 d, REFRESH |
-| Stolen Ballot discovered | §12.2 discovery rule fires | **forced spawn R = 8.000** (skip roll) if R = 0, plus +0.10 | 90 d, REFRESH |
+| Stolen Ballot discovered | The Stolen Ballot scandal fires (07 POL-T13 detection; see §12.2) | **forced spawn R = 8.000** (skip roll) if R = 0, plus +0.10 | 90 d, REFRESH |
 | Iron Response | ≥2 Counter-Sweep resolutions (any outcome) in the same region within trailing 60 d | +0.04 | 90 d, REFRESH |
 | Crackdown doctrine | any Security-tree node tagged `crackdown` active while region PC < 40 (node lists in `upgrades/security.md`) | +0.02 | while condition holds |
 | Liberated neighbor | region adjacent to a Liberated region | +0.05 | while neighbor Liberated |
@@ -112,7 +112,7 @@ PASS 5  ACTIONS          (06; per Movement/Front without a pending telegraph,
 
 ### 3.1 Telegraphs (the counter-window)
 
-Small actions execute at the gate that picks them. Heavy actions — **General Strike**, **Uprising**, and every action in a Concord synchronized week (§8) — are *telegraphed*: chosen at gate G, executed at gate G+7. During the window the player can break them (drop the network below its tier floor and the telegraph cancels; specific counters in §11). Telegraph visibility depends on detection state (§10): Revealed shows the action type and due date on the Region panel and as an amber ring on the Flashpoint; Suspected shows only "activity spike"; Hidden shows nothing. The Research Doctrine node hook **Pattern Engine** upgrades Suspected to full telegraph text (node owned by `upgrades/research.md`).
+Small actions execute at the gate that picks them. Heavy actions — **General Strike**, **Uprising**, and every action in a Concord synchronized week (§8) — are *telegraphed*: chosen at gate G, executed at gate G+7. During the window the player can break them (drop the network below its tier floor and the telegraph cancels; specific counters in §11). Telegraph visibility depends on detection state (§10): Revealed shows the action type and due date on the Region panel and as an amber ring on the Flashpoint; Suspected shows only "activity spike"; Hidden shows nothing. The Research Doctrine node **Cell Weather** (RES-F3) upgrades Suspected to full telegraph text in its watch-pinned regions (node card owned by `upgrades/research.md`; this hook is part of that node's contract).
 
 > New Canon: The telegraph system — heavy actions resolve one weekly gate after selection; cancellation condition = network falls below its current tier's hysteresis floor before the due gate.
 
@@ -309,7 +309,7 @@ TUNING: **RES-T09 — Concord constants**
 
 The AI is a utility table, not a plan. It reads the world each gate and does the most painful legal thing — sharper knives on higher difficulties.
 
-**Trigger:** Pass 5 per acting network. **Effect:** compute U per eligible action (below), clip at min 1, raise to the difficulty exponent γ (RES-T13), one draw → weighted pick. **UI surface:** none directly (the pick surfaces as telegraph/action); with Pattern Engine owned, the Region panel shows the top-2 utilities as "assessed intent." **Interactions:** every stat it reads; difficulty (γ and bias terms); leaders (weight multipliers from RES-T05); Concord (overrides selection on synchronized weeks).
+**Trigger:** Pass 5 per acting network. **Effect:** compute U per eligible action (below), clip at min 1, raise to the difficulty exponent γ (RES-T13), one draw → weighted pick. **UI surface:** none directly (the pick surfaces as telegraph/action); with Cell Weather (RES-F3) owned, the Region panel shows the top-2 utilities as "assessed intent" in watch-pinned regions. **Interactions:** every stat it reads; difficulty (γ and bias terms); leaders (weight multipliers from RES-T05); Concord (overrides selection on synchronized weeks).
 
 TUNING: **RES-T04 — Action utility formulas**
 
@@ -368,7 +368,7 @@ TUNING: **RES-T07 — Detection constants**
 - *Suspected:* Resistance row shows a band ("est. 20–40") not a number; tier badge with a "?"; Flashpoint present; telegraphs show as "activity spike."
 - *Revealed:* full number + trend arrow, leader card, telegraph text, ember pips (Martyrdom) if any Intelligence detection node owned; Counter-Sweep launcher shows its +5 in green.
 
-- **Interactions:** Operations (Counter-Sweep both consumes and produces detection; Leverage Dossier requires Revealed), Doctrines (Intelligence tree = accrual, Research tree = interpretation/Pattern Engine), postures and traits (§1.2, §7.3), Concord warning net (§8), news feed (Hidden networks generate no headlines — silence is information).
+- **Interactions:** Operations (Counter-Sweep both consumes and produces detection; Leverage Dossier requires Revealed), Doctrines (Intelligence tree = accrual, Research tree = interpretation via Cell Weather RES-F3), postures and traits (§1.2, §7.3), Concord warning net (§8), news feed (Hidden networks generate no headlines — silence is information).
 
 ---
 
@@ -388,7 +388,7 @@ TUNING: **RES-T11 — Counterplay matrix (costs, effects, second-order consequen
 | **Sabotage** | works (R payload) | Quartermaster removal halves magnitude | no | no | rebuild: `econ.monthly.add +3` 90 d outpaces −1; Infrastructure doctrine repairs K_F | Infrastructure tree `infra.monthly.add`; `frontier` regions suffer worst (low base Infrastructure) |
 | **General Strike** | break the telegraph: success during the 7-day window can drop Front <55 → cancel | remove Quartermaster before selection week | no | PC bump softens the Stability hit | settle it: +Economy directly counters the −3/month; the Ostrenia storyline (02) prices the precedent at 25 IP | Economy tree; Administration nodes for Stability floor |
 | **Proliferate** | sweep the *source* (target seed scales with source's continued existence) | leader removal cuts Weaver riders | no | no | harden the *target*: Stability ≥ 40 removes the biggest term in 03's target score | Diplomacy `spread.in.mult ×0.9` nodes; watch Drazna (Gray Corridor ×2) and `trade-hub` spines |
-| **Campaign** | reduce R below 40 → slate seed shrinks (§12.2 reads R at announcement) | neutralize Tribune: Campaign gone. 2nd-order: martyr a politician and the slate gains +8 pp sympathy (RES-T12) | muddy: −4 pp slate share (one use per election, §12.2) | +25% effect in `low-trust` regions (atlas); −4 pp slate | no | Election Levers op (25 IP): swing +12. 2nd-order: **Stolen Ballot discovery risk (§12.2)** |
+| **Campaign** | reduce R below 40 → slate seed shrinks (§12.2 reads R at announcement) | neutralize Tribune: Campaign gone. 2nd-order: martyr a politician and the slate gains +8 pp sympathy (RES-T12) | muddy: −4 pp slate share (one use per election, §12.2) | +25% effect in `low-trust` regions (atlas); −4 pp slate | no | Election Levers op (25 IP): swing +12. 2nd-order: **Stolen Ballot discovery risk (07 POL-T13)** |
 | **Uprising** | the canonical break: during telegraph or event, success → Front dissolves, event ends. 2nd-order: **Martyrdom +1 always** (RES-T08 trigger 3) | too slow (20 d) unless launched pre-telegraph on the Firebrand | no | PC +8 d cushions the −4.000 PC hit | Stability is both the gate (S < 50) and the cure; Injection before R hits 70 prevents eligibility | Security capstones raise decay; **or concede the region** — everDominated regions you can't hold are Exposure bombs (Liberated +2.0) |
 
 Reading the matrix: Counter-Sweep is cheap tempo with a hydra tax; Leverage Dossier is expensive surgery with a martyr tax; Disinformation only touches the information war; Media Blitz and Financial Injection are the *actual* fixes because they heal the RES-T08 grievance test (S ≥ 55, PC ≥ 50) — they are how you stop paying interest.
@@ -399,11 +399,11 @@ Reading the matrix: Counter-Sweep is cheap tempo with a hydra tax; Leverage Doss
 
 ### 12.1 Exposure and the Reckoning
 
-Resistance is the largest player-independent Exposure source: exposé actions (+1..+5), pooled Concord exposés, Liberated entries (+2.0), Stolen Ballots (+2.0) all enter 03 §6.1's `eventGain` — so The Meridian Files' permanent ×1.25 and difficulty multipliers apply. Reverse coupling: `phaseIndex` raises every region's Intelligence Activity (SIM-T13), and RES-T04 gives Exposé +10 utility on Brutal+ when Exposure ≥ 60 — the endgame resistance deliberately feeds Commission Aletheia. Fighting the Reckoning *is* fighting the resistance's press arm.
+Resistance is the largest player-independent Exposure source: exposé actions (+1..+5), pooled Concord exposés, Liberated entries (+2.0), Stolen Ballots (+4.0, per 07 POL-T13) all enter 03 §6.1's `eventGain` — so The Meridian Files' permanent ×1.25 and difficulty multipliers apply. Reverse coupling: `phaseIndex` raises every region's Intelligence Activity (SIM-T13), and RES-T04 gives Exposé +10 utility on Brutal+ when Exposure ≥ 60 — the endgame resistance deliberately feeds Commission Aletheia. Fighting the Reckoning *is* fighting the resistance's press arm.
 
 ### 12.2 Elections: the Ember slate
 
-**Trigger:** at election announcement (30 days out, 03 step 9d), any electoral region with Resistance ≥ 40 registers a resistance-aligned faction — the **Ember slate**. **Effect:** 07 resolves the election; 06 supplies the inputs below. A slate *win* converts street power to state power; a *near-loss under your thumb* converts it to a scandal. **UI surface:** election popup lists the slate with an ember glyph; vote-share preview updates with Campaign actions. **Interactions:** elections (07), Election Levers op, Exposure, spawn model (RES-T02), autocracies — Velgrad/Qassara/Tsingara have no ballots, so there Resistance ≥ 60 instead pressures succession math: it drives the Stability < 30 coup window (VEL, 02 §4.5) and the annulment check (ASH, 02 §4.11).
+**Trigger:** at election announcement (30 days out, 03 step 9d), any electoral region with Resistance ≥ 40 registers a resistance-aligned faction — the **Ember slate**. **Effect:** 07 resolves the election; 06 supplies the inputs below. A slate *win* converts street power to state power; a *loss engineered under your thumb* risks the Stolen Ballot scandal (detection owned by 07 POL-T13). **UI surface:** election popup lists the slate with an ember glyph; vote-share preview updates with Campaign actions. **Interactions:** elections (07), Election Levers op, Exposure, spawn model (RES-T02), autocracies — Velgrad/Qassara/Tsingara have no ballots, so there Resistance ≥ 60 instead pressures succession math: it drives the Stability < 30 coup window (VEL, 02 §4.5) and the annulment check (ASH, 02 §4.11).
 
 TUNING: **RES-T12 — Ember slate constants (interface consumed by 07)**
 
@@ -416,9 +416,9 @@ TUNING: **RES-T12 — Ember slate constants (interface consumed by 07)**
 | Martyr sympathy | +8 pp if Martyrdom ≥ 2 or a leader was neutralized ≤ 180 d ago |
 | Player counters | Election Levers success −12 pp (SIM-T22); Media Blitz success ≤ 30 d before vote −4 pp; Disinformation success ≤ 30 d before vote −4 pp (once per election) |
 | Slate WINS | SIM-T27 hostile payload, plus one-time R −20.000 ("into the ministries"), `inf.growth.mult ×0.75` + `res.decay.add −0.03` region for the cycle |
-| Slate LOSES, margin < 5 pp, player used Election Levers on this election, AND (`press-freedom` tag OR meridianFormed) | **Stolen Ballot discovered** (deterministic): Exposure +2.0; PC −6.000; RES-T02 forced spawn/boost |
+| Stolen Ballot | detection and payload per 07 POL-T13 (stolen-flag counterfactual; detection draw clamped 5–90%; scandal fires vote day +5) — no separate 06 rule; on detection, RES-T02's forced-spawn row additionally fires |
 
-> New Canon: The Ember slate and every RES-T12 value, including the Stolen Ballot discovery rule (the canon "election theft discovered" emergence condition made exact).
+> New Canon: The Ember slate and every RES-T12 value. Stolen Ballot detection and its scandal payload are owned by 07 (POL-T13); 06 adds only the RES-T02 forced-spawn coupling on detection.
 
 ### 12.3 News feed
 
@@ -494,7 +494,7 @@ RES-T01 Lifecycle stages · RES-T01b Cell postures · RES-T02 Situational spawn 
 11. **The Concord** coordination mechanic (RES-T09).
 12. RES-T04 utility AI, γ-exponent selection, and the Brutal/Mythic bias terms.
 13. Detection Score with Hidden / Suspected / Revealed states (RES-T07) and the "unattributed friction" UI tell.
-14. The **Ember slate** election faction and the Stolen Ballot discovery rule (RES-T12).
+14. The **Ember slate** election faction (RES-T12); Stolen Ballot detection and scandal payload defer to 07 POL-T13, with 06 owning only the RES-T02 forced-spawn coupling.
 15. Resistance difficulty rows (RES-T13) and the pacing bands (RES-T14).
 
 *End of 06-resistance. Numeric constants herein consolidate into `16-balancing.md` via the TUNING markers.*

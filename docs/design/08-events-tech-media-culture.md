@@ -430,7 +430,7 @@ TUNING: **TM-EVT-22**
 | Choice A (0 IP) | *Dismiss it as theater.* *Counts as exposé:* Exposure +2.5. |
 | Choice B (15 IP + 1 Operative, 10d) | *Unmask him as a fraud.* Sub-roll 70%: Exposure +0.5 only; `expose.exposure.add −1` (Tsingara, 180d — Tan Meixu's sourcing is now suspect). Failure 30%: Exposure +4.0 (the "fraud" produces receipts). |
 | Choice C (20 IP) | *Make him a fraud retroactively.* Plant a fabricated biography: Exposure −1.0 now. **Hidden:** 25% — schedule EVT-TM-22b at +60d. |
-| Second beat | **EVT-TM-22b — The Counter-Verification** (+60d; only if C's hidden roll hit): "MERIDIAN CONSORTIUM AUTHENTICATES THE MASKED COURIER." *Counts as exposé:* Exposure +4.0; Tsingara Resistance +4. Beat cancels if The Meridian Files has not formed by the due day (PE-T02 cancellation rule). |
+| Second beat | **EVT-TM-22b — The Counter-Verification** (+60d; only if C's hidden roll hit): "THE MERIDIAN FILES AUTHENTICATE THE MASKED COURIER." *Counts as exposé:* Exposure +4.0; Tsingara Resistance +4. Beat cancels if The Meridian Files has not formed by the due day (PE-T02 cancellation rule). |
 | Interactions | Notables (Tan Meixu), The Meridian Files (beat condition), Media Doctrine (`expose.exposure.add` key reuse), Exposure/RES-T02. |
 
 TUNING: **TM-EVT-23**

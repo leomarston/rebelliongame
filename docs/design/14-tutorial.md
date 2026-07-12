@@ -2,7 +2,7 @@
 
 > **Owns (per canon §7):** onboarding, contextual tips, the advisor voice ("**The Secretary**"). Concretely: the Secretary persona and every line she speaks; the first-run guided flow (TUT-01…TUT-14); the contextual tip catalog (TIP-01…TIP-30); the progressive-disclosure (FTUE) gating plan; the Lexicon (glossary popover) system; difficulty-linked hint behavior; and the resume recap popup ("The Morning Brief").
 > **Consumes:** canon §5.1–5.4, §6, §8; `03-simulation.md` (tick pipeline, SIM-T01 autosave, SIM-T14 Cohesion, SIM-T16 Exposure, SIM-T20–T22 Operations, SIM-T23 difficulty, SIM-T24/T25 Windfall & Flashpoint timing); `04-influence-economy.md` (start grant, ECO-T02/T03 awards, ECO-T05 saturation, ECO-T09 op costs, §9 objectives — including its Day-2 activation and pin permission); `06-resistance.md` (RES-T01 ladder, RES-T02 spawn sources, RES-T07 detection, §3.1 telegraphs, §8 Concord); `07-politics-elections.md` (POL-T07 state machine, §6 report popup, Tirvala Day 60); `02-world-atlas.md` (UI-T05 start advisory inputs, §6.3 chokepoint gates); `08-events-resistance-security.md` (EVT-RS-01 tutorialization hook); `10-ui-screens.md` (element names, S-03 Secretary bubble, popup queue UI-T02, Settings S-12); `11-ui-components-animation.md` (CMP-T06 toasts, CMP-T07 tooltip/hover-card timing).
-> **Feeds:** `10-ui-screens.md` (S-12 Guidance row, S-12 Lexicon row, S-14 Lexicon sheet registration), `11-ui-components-animation.md` (Secretary bubble + Lantern highlight timings), `12-audio.md` (the `secretary-note` cue), `13-meta.md` (FTUE flag persistence — the meta store owns `ftueComplete` and the tip ledger; this document owns *what* gates and *when*, and 13 consumes the plan unchanged), `15-architecture.md` (tutorial state block in the save schema), `16-balancing.md` (all `TUNING:` tables here).
+> **Feeds:** `10-ui-screens.md` (S-12 Guidance row, S-12 Lexicon row, S-14 Lexicon sheet registration, the §1.4 and UI-T02 Morning Brief exception rows per §7, the §1.5 gated-route context per §4), `11-ui-components-animation.md` (Secretary bubble + Lantern highlight timings), `12-audio.md` (the `secretary-note` cue), `13-meta.md` (FTUE flag persistence — the meta store owns `ftueComplete` and the tip ledger; this document owns *what* gates and *when*, and 13 consumes the plan unchanged), `15-architecture.md` (tutorial state block in the save schema), `16-balancing.md` (all `TUNING:` tables here).
 
 > New Canon: everything in this document that prior canon does not state is hereby New Canon — the Secretary's identity and voice rules, the two-layer bubble, the Lantern highlight, Guidance modes (Attentive / Measured / Silent), the TUT-01…TUT-14 guided flow with its seeds and pins, the TIP-01…TIP-30 catalog, the FTUE disclosure gates, the Lexicon system and S-14, and The Morning Brief. Each section repeats a `> New Canon:` marker at its point of decision.
 
@@ -244,24 +244,24 @@ TUNING: **TUT-T05 — Contextual tip catalog**
 
 ## 4. Progressive disclosure (FTUE gating)
 
-**Trigger:** run start with `ftueComplete = false` (per the FTUE gating contract with `13-meta.md`: the meta store persists the flag; **this table is the single source for what gates and when**, and 13 consumes it unchanged). **Effect:** the listed elements render hidden (not locked-embossed — absent) until their reveal trigger; each reveal is a fade-in (`11` owns timing) with no sound and no bubble of its own — the tips catalog (§3) carries any words. All gates lift immediately on flow skip, on TUT-14, or at arming time on runs where `ftueComplete = true` (i.e., every run after the first shows everything from Day 1). **UI surface:** S-04 HUD and sheet tab bars per `10`. **Interactions:** simulation EMIT diffs (`03` step 13 — every reveal trigger is a diff-readable state), guided flow (§2 — TUT-06/07/13 depend on the gates' reveal ordering and are consistent with it), objectives (`04` §9 — tray activation is 04's Day-2 rule, restated here for the consolidated picture), 13-meta (flag persistence).
+**Trigger:** run start with `ftueComplete = false` (per the FTUE gating contract with `13-meta.md`: the meta store persists the flag; **this table is the single source for what gates and when**, and 13 consumes it unchanged). **Effect:** the listed elements render hidden (not locked-embossed — absent) until their reveal trigger; each reveal is a fade-in (`11` owns timing) with no sound and no bubble of its own — the tips catalog (§3) carries any words. A gate disarms its alternate routes: while the WORLD button is hidden, keys `W`/`G` and the center pill's world-mode tap are inert (the pill still renders and updates; nothing opens) — `10` §1.5's context column consumes this exception. Child gates wait for their parents: the Data tab's Day-7 trigger is evaluated only once the WORLD button has revealed. All gates lift immediately on flow skip, on TUT-14, or at arming time on runs where `ftueComplete = true` (i.e., every run after the first shows everything from Day 1). **UI surface:** S-04 HUD and sheet tab bars per `10`. **Interactions:** simulation EMIT diffs (`03` step 13 — every reveal trigger is a diff-readable state), guided flow (§2 — TUT-06/07/13 depend on the gates' reveal ordering and are consistent with it), objectives (`04` §9 — tray activation is 04's Day-2 rule, restated here for the consolidated picture), keyboard map and HUD (`10` §1.5, S-04 center pill — the gated-route inertness declared above; handoff), 13-meta (flag persistence).
 
 TUNING: **TUT-T06 — First-run disclosure gates**
 
 | Element (`10` name) | Hidden at Day 1 | Reveal trigger (whichever first) | Note |
 |---|---|---|---|
 | Exposure chip | yes | cumulative Exposure ≥ 0.1 · first exposé · Day 20 | TUT-13 anchors here |
-| WORLD button | yes | same trigger as Exposure chip | the world looks back as a package |
-| World sheet Data tab | yes | Day 7 | graphs need ≥ 7 samples (10 §7.3) |
+| WORLD button | yes | same trigger as Exposure chip | the world looks back as a package; while gated, keys `W`/`G` and the center pill's world-mode tap are inert (`10` §1.5 handoff) |
+| World sheet Data tab | yes | Day 7, evaluated only after the WORLD button reveals | graphs need ≥ 7 samples (10 §7.3); a child gate never unlocks before its parent |
 | Org sheet Network tab | yes | Influence ≥ 1 in 2+ regions | one region needs no ledger |
 | Org sheet Operations tab | yes | first Operation launched | TUT-07 teaches via Region panel Z6 |
 | Reach / Grip / Heat footer bars | yes | first Doctrine acquired | flat bars teach nothing |
 | Objectives tray | yes | Day 2 (04 §9.1 activation) | restated, owned by 04 |
 | Saturation coin-stack icon | yes | first **timed** Windfall collected | seed is milestone-class, does not reveal it |
 | Objective reroll affordance | yes | first objective completes or expires | earn the lever before the shortcut |
-| Everything else (map, ticker, gear, date + speed, IP chip, ORG button, center pill, Region panel, Doctrines tab, News archive, Settings, chokepoint glyphs) | no | — | always visible |
+| Everything else (map, ticker, gear, date + speed, IP chip, ORG button, center pill, Region panel, Doctrines tab, News archive, Settings, chokepoint glyphs) | no | — | always visible (the center pill's world-mode tap is inert while the WORLD button is gated, per above) |
 
-> New Canon: TUT-T06 — the nine gated elements, their reveal triggers, first-run-only scope, and instant lift on skip/completion.
+> New Canon: TUT-T06 — the nine gated elements, their reveal triggers, first-run-only scope, instant lift on skip/completion, the gated-route inertness rule (keys `W`/`G`, center pill world-mode tap), and the parent-before-child ordering of the Data-tab gate.
 
 ---
 
@@ -375,7 +375,7 @@ TUNING: **TUT-T08b — Attentive pre-triggers**
 
 ## 7. The Morning Brief (resume-after-absence recap)
 
-**Trigger:** CONTINUE hydration completes and `now − save.lastPlayedWallClock ≥ 168 hours` (7 real days; wall-clock timestamp written at every save per `10` UI-T11 / `03` SIM-T01). **Effect:** one L3 popup of class P2 presents before any queued popup and before speed restores; the sim holds at speed 0 until it is dismissed (hard pause, 10 §1.4 pattern); dismissal restores speed 0 — the player chooses when the clock starts. Content rows below; **delta values** compare against a compact snapshot (Exposure, Cohesion, WSI, IP, region-state counts) written into the save at each save event. **UI surface:** 640 px popup (election-report width, UI-T01), stamp row "▣ THE MORNING BRIEF — <date>", StampLand entrance. **Interactions:** popup queue (`10` UI-T02 — P2, presents first), save system (`10` UI-T11 — snapshot fields extend the save schema; `15` handoff), tip engine (§3 — the re-arm checkbox), news feed (`09` — last-3 headlines re-printed verbatim from the archive), pause semantics (`10` §1.4 — hard pause), Guidance (§6 — advisory line omitted in Silent).
+**Trigger:** CONTINUE hydration completes and `now − save.lastPlayedWallClock ≥ 168 hours` (7 real days; wall-clock timestamp written at every save per `10` UI-T11 / `03` SIM-T01). **Effect:** one L3 popup of class P2 presents before any queued popup and before speed restores; the sim holds at speed 0 until it is dismissed (hard pause); dismissal restores speed 0 — the player chooses when the clock starts. Both behaviors are deliberate exceptions to `10`'s normative tables — §1.4 classes P2 reports as *runs*, and UI-T02 drains FIFO within class — and `10` consumes them as explicit Morning Brief rows (§1.4: hard pause, dismiss to speed 0; UI-T02: P2, presents before queued popups on hydration), each marked as consuming this section. Content rows below; **delta values** compare against a compact snapshot (Exposure, Cohesion, WSI, IP, region-state counts) written into the save at each save event. **UI surface:** 640 px popup (election-report width, UI-T01), stamp row "▣ THE MORNING BRIEF — <date>", StampLand entrance. **Interactions:** popup queue (`10` UI-T02 — P2, presents before queued popups on hydration; exception row, handoff), save system (`10` UI-T11 — snapshot fields extend the save schema; `15` handoff), tip engine (§3 — the re-arm checkbox), news feed (`09` — last-3 headlines re-printed verbatim from the archive), pause semantics (`10` §1.4 — hard-pause exception row, handoff), Guidance (§6 — advisory line omitted in Silent).
 
 **Layout, top to bottom:**
 
@@ -396,13 +396,14 @@ TUNING: **TUT-T09 — Morning Brief constants**
 |---|---|
 | Absence threshold | ≥ 168 h wall-clock |
 | Popup class / width | P2 / 640 px (mobile: min(84% viewport, 560 px)) |
+| Pause / queue exception | hard pause; presents before queued popups — explicit rows in `10` §1.4 + UI-T02 (handoff) |
 | Attention bullets / headlines | ≤ 5 / 3 |
 | Snapshot fields (written at every save) | Exposure, Cohesion, WSI, IP, region-state counts (9) |
 | Speed on dismiss | 0 (player restarts the clock) |
 | Re-arm checkbox default | off |
 | Shows in Silent mode | yes, minus row 8 |
 
-> New Canon: The Morning Brief — trigger, P2 classing, snapshot-delta rows, attention-list priority (a)–(e), the re-arm checkbox, and the dismiss-to-paused rule.
+> New Canon: The Morning Brief — trigger, P2 classing, snapshot-delta rows, attention-list priority (a)–(e), the re-arm checkbox, the dismiss-to-paused rule, and its explicit exception rows in `10` §1.4 and UI-T02 (hard pause; presents before the queue).
 
 ---
 
@@ -417,10 +418,10 @@ TUT-T01 Secretary bubble geometry & behavior · TUT-T02 Flow control constants �
 3. **Guided flow TUT-01…TUT-14** with names as given; whole-flow-only skip via "DISMISS THE SECRETARY"; sentinel auto-expiry Day 150 with line-to-tip conversion; hard-stop Day 180; runs start at speed 1× globally, 0 on guided first runs; Brutal/Mythic first runs never arm the flow.
 4. **Seeds and pins**: Day-2 seeded milestone Windfall (start region, 6 IP base); pinned first objective draws OBJ-01 / OBJ-30 / OBJ-18; no RNG draws consumed; the `10` UI-T05 ADVISED-override hook is unused at release.
 5. **Tip system**: TIP-01…TIP-30 (triggers, anchors, once/cooldown flags, lines); per-profile tip ledger in the `13` meta store; suppressed tips never consume flags; 2-per-game-day rate cap.
-6. **FTUE disclosure gates** (TUT-T06): Exposure chip, WORLD button, Data tab, Network tab, Operations tab, Reach/Grip/Heat bars, saturation coin-stack, objective reroll — first-run-only, instant lift on skip/completion; `13-meta.md` persists `ftueComplete` and consumes this plan unchanged.
+6. **FTUE disclosure gates** (TUT-T06): Exposure chip, WORLD button, Data tab, Network tab, Operations tab, Reach/Grip/Heat bars, saturation coin-stack, objective reroll — first-run-only, instant lift on skip/completion; while the WORLD button is gated, keys `W`/`G` and the center pill's world-mode tap are inert (`10` §1.5 handoff), and the Data-tab gate evaluates only after the WORLD reveal; `13-meta.md` persists `ftueComplete` and consumes this plan unchanged.
 7. **The Lexicon**: 40 launch terms with definition text; dotted-underline discoverability rule; S-14 Lexicon sheet; key `L`; S-12 rows "Lexicon ›" and "Lexicon underlines" (handoffs to `10`/`15`).
 8. **Guidance modes** Attentive / Measured / Silent; difficulty defaults Casual→Attentive, Standard→Measured, Brutal/Mythic→Silent; S-12 `Guidance` row + `[RE-ARM TIPS]`; pre-triggers PRE-01…PRE-08.
-9. **The Morning Brief**: ≥ 168 h absence recap, P2 popup, save-snapshot deltas, five-bullet attention list, re-arm checkbox, dismisses to paused.
+9. **The Morning Brief**: ≥ 168 h absence recap, P2 popup, save-snapshot deltas, five-bullet attention list, re-arm checkbox, dismisses to paused; hard-pauses and presents before the queue as explicit exception rows handed to `10` §1.4 and UI-T02.
 10. **Audio handoff**: the `secretary-note` cue (one per bubble presentation) — `12-audio.md` owns its sound.
 
 *End of tutorial & onboarding. Numeric constants herein consolidate into `16-balancing.md` via the TUNING markers.*

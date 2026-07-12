@@ -1,7 +1,7 @@
 # VEIL — 12 Audio: Music States, Stingers, SFX Inventory, Mixing
 
 > **Owns (per canon §7):** music states, stingers, SFX inventory, mixing rules. Also: the cue naming convention, the audio bus graph, ducking, loudness and voice budgets, the audio asset production list, and the Howler.js integration contract.
-> **Consumes:** canon §3.8 phases (The Quiet Phase / The Pattern Phase / The Reckoning), §3.2 region states, §5.4 victory & defeat, §5.6 map color language, §5.7 Dossier noir art direction, §6 tick/calendar; `03-simulation.md` (EMIT diffs step 13, phase ratchets §6.1, WSI, Reach/Grip/Heat §6.4); `04-influence-economy.md` §4.3 (Windfall "coin" stinger handoff); `06-resistance.md` (Embers → Cell → Movement → Front ladder, Exposé action); `07-politics-elections.md` §6 (election report popup); `09-news-feed.md` (teletype stinger handoff, max 3/game-day); `10-ui-screens.md` §0.4 Transition Name Registry, §0.6 states, S-12 Settings sliders; `02-world-atlas.md` (Mirror Trace stinger handoff).
+> **Consumes:** canon §3.8 phases (The Quiet Phase / The Pattern Phase / The Reckoning), §3.2 region states, §5.4 victory & defeat, §5.6 map color language, §5.7 Dossier noir art direction, §6 tick/calendar; `03-simulation.md` (EMIT diffs step 13, phase ratchets §6.1, WSI, Reach/Grip/Heat §6.4); `04-influence-economy.md` §4.3 (Windfall "coin" stinger handoff); `06-resistance.md` (Embers → Cell → Movement → Front ladder, Exposé action); `07-politics-elections.md` §6 (election report popup); `09-news-feed.md` (teletype stinger handoff, max 3/game-day); `10-ui-screens.md` §0.4 Transition Name Registry, §0.6 states, §5 UI-T07 map interaction, S-12 Settings sliders; `11-ui-components-animation.md` §7 SND-T01 (the binding contract — every name there resolves to a cue here, §9.1); `14-tutorial.md` (`secretary-note` handoff, one per Secretary bubble); `02-world-atlas.md` (Mirror Trace stinger handoff).
 > **Feeds:** `11-ui-components-animation.md` (every transition that carries a cue must fire it at the timing named here), `15-architecture.md` (AudioDirector module contract), `16-balancing.md` (all `TUNING:` tables below).
 
 > New Canon: everything in this document that prior canon does not state is New Canon — the cue ID grammar, the score title and theme names, the motif registry, the Conductor bar clock (80 BPM / 4/4 / key center D), the layer activation matrix, the Verge rule, the settings-slider bus routing, the silence-on-hover rule, the Windfall pitch-stack, the 1 Veld page-turn, and the no-sim-RNG rule for audio. Each section repeats a `> New Canon:` marker at its point of decision.
@@ -225,13 +225,13 @@ Popup-class override: when an L3 popup lands, its arrival plays the popup's own 
 
 ### 3.2 Coalescing and caps
 
-- **Region-state ascent cues** (`stg.region.foothold/entrenched/dominated/controlled`) fire only on a region's *first* attainment of that state in the run; re-attainments after erosion are silent (the ticker covers them).
+- **Region-state ascent cues** (`stg.region.foothold/entrenched/dominated/controlled`) fire only on a region's *first* attainment of that state in the run. Re-attainments after erosion are not stinger-worthy but are not silent: every Controlled entry (including re-entry) plays `sfx.map.rim_shine` alongside the RimShine FX (11's `rim-shine`, "per promotion"), and every other repeat promotion/demotion plays `sfx.map.state_shift` (11's `state-shift`). Division of labor: the stinger is the *event* (once per run per state); the `sfx.map.*` cue is the *recolor's* sound (every time).
 - **Adverse region cues** (`contested`, `defiant`) fire on each entry with a 30 s per-region cooldown; `liberated` and `collapse` always fire.
-- Global coalesce: at most one `stg.region.*` per 4.0 s; when multiple regions transition in one tick, play the highest-severity one (order: collapse > liberated > controlled > defiant > dominated > contested > entrenched > foothold) and suppress the rest.
+- Global coalesce: at most one `stg.region.*` per 4.0 s; when multiple regions transition in one tick, play the highest-severity one (order: collapse > liberated > controlled > defiant > dominated > contested > entrenched > foothold) and suppress the rest. The 4.0 s rate governs the musical `stg.region.*` layer only; 11 SND-T01's "1 per 500 ms" limit is `sfx.map.state_shift`'s own cooldown (AUD-T09), a different cue population — there is no shared rate.
 - `stg.news.teletype`: cooldown 8.0 s and max 3 per game day (09's cap, restated here as the implementing spec).
 - Daily caps count game days (canon §6 calendar: 12 × 30-day months, Veld through Ender); cooldowns count real time, so 4× speed cannot machine-gun the alerts bus.
 
-> New Canon: ascent stingers are first-attainment-only per region per run; the severity-ordered global coalesce rule above.
+> New Canon: ascent stingers are first-attainment-only per region per run; the severity-ordered global coalesce rule above; the stinger/sfx division of labor for repeat state changes (`sfx.map.rim_shine` on every Controlled entry, `sfx.map.state_shift` on every other repeat change).
 
 ### 3.3 Stinger catalog
 
@@ -285,47 +285,54 @@ TUNING: **AUD-T09 — SFX cue inventory (mono, Opus 48 kbps; priority 2 and DUCK
 |---|---|---|---|---|
 | `sfx.ui.tap` | any standard button/chip/row tap | dry mechanical click, felt-damped | 0.10 s | 60 ms |
 | `sfx.ui.confirm` | primary commits: launch Operation, confirm start region, save, export | deeper click + ink-stamp ghost | 0.25 s | 150 ms |
+| `sfx.ui.choice_commit` | choice popup option confirmed (11 SND-T01 `choice-commit`) | pen strike + ink-stamp ghost, drier than `confirm` | 0.20 s | 150 ms |
 | `sfx.ui.cancel` | close X, cancel buttons, Esc-close | reversed tap, softer | 0.12 s | 100 ms |
-| `sfx.ui.refuse` | **FieldRefuse**; locked-element activation; insufficient IP | dry double-buzz, no pitch | 0.20 s | 250 ms |
+| `sfx.ui.refuse` | **FieldRefuse** (rejected text input) | dry double-buzz, no pitch | 0.20 s | 250 ms |
+| `sfx.ui.deny` | disabled/locked/cooldown tap; insufficient IP (11 `ui-deny`) | single dead buzz, shorter than `refuse` | 0.15 s | 250 ms |
 | `sfx.ui.tab_switch` | **TabSlide** (Org/World sheet tabs) | card slid across a desk | 0.15 s | 100 ms |
 | `sfx.ui.sheet_open` | **SheetRise** (+VeilDim, silent itself) | folder lifted + paper settle | 0.30 s | 200 ms |
 | `sfx.ui.sheet_close` | **SheetDrop** / VeilLift | folder laid down | 0.25 s | 200 ms |
 | `sfx.ui.panel_dock` | **PanelDock** (Region panel, S-03 confirm panel) | drawer roll-in, rubber stop | 0.30 s | 200 ms |
 | `sfx.ui.panel_retract` | **PanelRetract** | drawer roll-out | 0.25 s | 200 ms |
 | `sfx.ui.popup_stamp` | **StampLand** (any L3 popup without its own stinger, §3.1) | ink-stamp thud + paper flex | 0.35 s | 300 ms |
-| `sfx.ui.popup_fade` | **PopupFade** (info dismissal) | breath of paper, fading | 0.20 s | 200 ms |
 | `sfx.ui.dossier_tuck` | **DossierTuck** (choice popup minimized) | file slid into a rack | 0.20 s | 200 ms |
 | `sfx.ui.dossier_pull` | **DossierPull** (restore) | file pulled from a rack | 0.20 s | 200 ms |
 | `sfx.ui.graph_open` | **GraphExpand** (Data row → full-screen graph) | tracing-paper unroll + soft click | 0.30 s | 250 ms |
 | `sfx.ui.graph_close` | **GraphCollapse** | re-roll, shorter | 0.20 s | 250 ms |
 | `sfx.ui.ticker_unfurl` | **TickerUnfurl** (ticker → S-08 News archive) | teletype platen roll | 0.35 s | 300 ms |
-| `sfx.ui.ticker_furl` | **TickerFurl** | platen roll reversed | 0.25 s | 300 ms |
 | `sfx.ui.type` | Org Creation name field keystrokes (Registrar, 10 §3) | single typewriter strike, round-robin ×3 | 0.08 s | 40 ms |
 | `sfx.ui.slider_tick` | Settings slider detents (Master/Music/Effects) | fine ratchet tick | 0.05 s | 40 ms |
 | `sfx.ui.toggle` | Settings toggles, checkbox rows | toggle-lever snap | 0.10 s | 100 ms |
+| `sfx.ui.toast_in` | any non-error toast appears (11 `toast-in`); error toasts play `sfx.ui.error_toast` instead, SealPress toasts add `stg.meta.achievement` | small paper slip + felt tick (priority 3) | 0.15 s | 300 ms |
 | `sfx.ui.error_toast` | storage-error toast (10 §0.6 "The archive refuses the page.") | dull book-thump + buzz tail | 0.40 s | 1 s |
+| `sfx.ui.ledger_fault` | sim-fault hard-pause dialog (10 §5 "Ledger fault" error state; 11 `ledger-fault`) | heavy ledger slam + dead buzz tail | 0.50 s | 1 s |
+| `sfx.ui.secretary_note` | Secretary bubble presentation, one per bubble (14's `secretary-note` handoff) | pen-nib tick + soft paper touch | 0.15 s | 300 ms |
 | `sfx.hud.pause` | pause engaged | clock stopped: single escapement click into silence | 0.20 s | 300 ms |
+| `sfx.hud.resume` | pause released (11 `tick-resume`) | escapement restart: one click, the clock breathing again | 0.12 s | 300 ms |
 | `sfx.hud.speed_shift` | speed change 1×/2×/4× (pitch +0/+2/+4 semitones) | escapement restart tick | 0.15 s | 300 ms |
 | `sfx.hud.ip_credit` | **CounterFlyup** credit lands on IP counter (04 §1.1) | soft abacus tick, pitched up | 0.12 s | 80 ms |
 | `sfx.hud.ip_debit` | CounterFlyup debit (any IP spend) | abacus tick, pitched down | 0.12 s | 80 ms |
+| `sfx.hud.counter_warn` | Exposure amber blink, ORG leak flash, IP amber (11 `counter-warn`) | muted snare-wire snap, no pitch (priority 3) | 0.25 s | 5 s |
 | `sfx.hud.exposure_click` | Exposure crosses an upward multiple of 10 | camera shutter, half-cocked (priority 3) | 0.15 s | 10 s |
 | `sfx.hud.objective_tick` | objectives tray chip updates progress (04 §9) | pencil check-mark scratch (priority 3) | 0.10 s | 1 s |
 | `sfx.hud.year_turn` | date reaches 1 Veld of a new year (after Ender 30) | single page turn, unhurried (priority 3) | 0.50 s | once/game-year |
-| `sfx.map.region_tap` | region tapped (opens S-07) | pin pressed into a map board | 0.15 s | 100 ms |
-| `sfx.map.region_deselect` | tap empty ocean / Esc from S-07 | pin withdrawn, softer | 0.10 s | 100 ms |
-| `sfx.map.focus` | **MapFocus** camera fly-to (region select, Flashpoint/Windfall cycling, OPEN REGION) | low air whoosh, paper flutter | 0.40 s | 300 ms |
 | `sfx.map.windfall_pop` | **BubbleBurst** visual (plays layered under `stg.map.windfall`) | soft bubble collapse | 0.20 s | 120 ms |
+| `sfx.map.bubble_merge` | Windfall bubbles merge (04 §4.3; 11 `bubble-merge`) | two glass ticks sliding into one | 0.25 s | 120 ms |
 | `sfx.map.flashpoint_spawn` | Flashpoint appears on the map | struck match + faint alarm harmonic (priority 3) | 0.40 s | 2 s |
+| `sfx.map.flashpoint_escalate` | Flashpoint escalates — per escalation, never per pulse cycle (11 `flash-escalate`) | match flare, alarm harmonic a step higher (priority 3) | 0.40 s | 2 s |
 | `sfx.map.flashpoint_tap` | Flashpoint tapped (opens event/region panel) | match snuffed + tap | 0.20 s | 150 ms |
-| `sfx.map.zoom_step` | zoom wheel/pinch detent (only if map zoom ships; else unused) | lens click (priority 3) | 0.05 s | 50 ms |
+| `sfx.map.rim_shine` | every Controlled entry, incl. re-entry after erosion, with the RimShine FX (§3.2; 11 `rim-shine`) | gold-glass glint, noise-based shimmer | 0.30 s | 500 ms |
+| `sfx.map.state_shift` | repeat promotion/demotion not covered by a stinger or `rim_shine` (§3.2; 11 `state-shift`) | soft ink blot + paper press (priority 3) | 0.20 s | 500 ms; batched ticks fire once |
+| `sfx.map.arc_whisper` | **SpreadArc** arrival (11 `arc-whisper`) | filtered air brush, panned toward the arc endpoint (priority 3) | 0.30 s | 2 s |
+| `sfx.map.zoom_step` | zoom wheel/pinch detent (zoom ships at 0.75×–3.0×, 10 UI-T07) | lens click (priority 3) | 0.05 s | 50 ms |
 | `sfx.org.node_purchase` | Doctrine node purchase, cost tier T1–T3 (T4–T5 use `stg.org.doctrine_major`) | pen signature scratch + small stamp | 0.35 s | 300 ms |
 | `sfx.org.op_launch` | Operation launched from ops launcher (Operative committed) | briefcase clasp shut | 0.30 s | 300 ms |
 | `sfx.org.op_recall` | Operation cancelled/recalled | clasp reopened | 0.25 s | 300 ms |
 | `sfx.news.headline_tap` | ticker headline / archive row opened | newsprint press | 0.15 s | 100 ms |
 
-Total: 39 SFX cues. `InkSettle` (loading shimmer, 10 §0.6) is deliberately silent. Anything not listed makes no sound.
+Total: 46 SFX cues. Intentional silences, matching 11 MOT-T03's `—` column: `InkSettle` (loading shimmer, 10 §0.6), TitleDissolve, VeilDim/VeilLift (SheetRise/SheetDrop carry the sound), **PopupFade**, **TickerFurl**, and **MapFocus**. Region tap and deselect carry no cue of their own — `sfx.ui.panel_dock`/`panel_retract` *are* that interaction's sound (10 §5: region select → PanelDock + MapFocus). Anything not listed makes no sound.
 
-> New Canon: the 1 Veld page-turn (`sfx.hud.year_turn`); `sfx.hud.exposure_click` at each upward 10-point Exposure crossing; speed-shift pitch mapping +0/+2/+4 semitones for 1×/2×/4×.
+> New Canon: the 1 Veld page-turn (`sfx.hud.year_turn`); `sfx.hud.exposure_click` at each upward 10-point Exposure crossing; speed-shift pitch mapping +0/+2/+4 semitones for 1×/2×/4×; the `refuse`/`deny` split (11's two cues are two sounds); `arc-whisper` realized as `sfx` (unpitched air on the ui bus — a per-2 s cue would swamp the alerts rate cap, AUD-T12); the intentional silence of PopupFade, TickerFurl, MapFocus, and region tap/deselect (11 MOT-T03's `—` wins).
 
 ### 4.3 The Windfall pitch-stack
 
@@ -413,7 +420,7 @@ Ambient is a polish tier, not a dependency: the mix is complete without it (it s
 **Trigger:** `amb.world.floor` starts with MS-RUN; regional accents (if shipped) crossfade in when MapFocus lands the camera on a member region at close zoom, out on departure (2 s fades).
 **Effect:** loops at the gains below; ducked per AUD-T02; muted entirely below 640 px viewport height (mobile speakers add nothing but mud).
 **UI surface:** the map itself; no controls beyond the Music slider.
-**Interactions:** MapFocus / camera (10 §0.4, 11 — arrival is the trigger; if the map ships without zoom levels, accents are cut and only `amb.world.floor` remains); region states (accents mute in a region while it is in Collapse — dead air over dead ground); Settings (Music slider, §5.1).
+**Interactions:** MapFocus / camera (10 §0.4, 11 — arrival at close zoom is the trigger; zoom ships at 0.75×–3.0× per 10 UI-T07, so the accents and `sfx.map.zoom_step` stand — their only remaining gate is the P3 budget, §7.3); region states (accents mute in a region while it is in Collapse — dead air over dead ground); Settings (Music slider, §5.1).
 
 TUNING: **AUD-T13 — Ambient beds (Opus 48 kbps stereo / 32 kbps mono)**
 | Cue ID | Content | Member regions (accents) | Loop | Gain | Est. size |
@@ -449,9 +456,9 @@ TUNING: **AUD-T14 — File budget (primary format set, per client)**
 | Music stems | AUD-T06 (9 files) | 2,880 KB |
 | Menu & end themes | AUD-T07 (6 files) | 2,112 KB |
 | Stinger sprites | `veil_stg_a` + `veil_stg_b` (24 cues) | 350 KB |
-| SFX sprites | `veil_sfx_core` + `veil_sfx_map` (39 cues) | 150 KB |
+| SFX sprites | `veil_sfx_core` + `veil_sfx_map` (46 cues) | 165 KB |
 | Ambient | AUD-T13 (4 files) | 576 KB |
-| **Total** | | **6,068 KB** |
+| **Total** | | **6,083 KB** |
 | **Hard cap** | | **8,192 KB (8 MB)** — the ~2 MB headroom absorbs encoder variance and late additions; exceeding the cap cuts P3 assets first, then P2 |
 
 ### 7.4 Sample-lock and drift
@@ -469,8 +476,8 @@ Priorities: **P0** ship-blocking (game feels broken without), **P1** launch, **P
 TUNING: **AUD-T15 — Asset production list**
 | Priority | Asset (file) | Contents | Duration | Est. size |
 |---|---|---|---|---|
-| P0 | `veil_sfx_core` | 22 UI/HUD cues (AUD-T09) | ~9 s net | 90 KB |
-| P0 | `veil_sfx_map` | 17 map/org/news cues | ~7 s net | 60 KB |
+| P0 | `veil_sfx_core` | 33 UI/HUD cues (AUD-T09) | ~12 s net | 110 KB |
+| P0 | `veil_sfx_map` | 13 map/org/news cues | ~6 s net | 55 KB |
 | P0 | `veil_stg_a` | windfall, teletype, op ×3, region ×8, objective | ~24 s net | 160 KB |
 | P0 | `mus.bed.pulse` | base bed | 48 s | 384 KB |
 | P0 | `mus.layer.strings` | strings layer | 48 s | 384 KB |
@@ -510,7 +517,8 @@ Load order at runtime: P0 files preload at boot (before Title interactivity); P1
 
 | Doc | What it must consume from here |
 |---|---|
-| `11-ui-components-animation.md` | AUD-T09 bindings — each Transition Registry name fires its listed cue at contact frame; region stingers land within ±100 ms of recolor start |
+| `11-ui-components-animation.md` | the §9.1 name map — every SND-T01 cue name resolves 1:1 to a cue ID here; each Transition Registry name fires its listed AUD-T09 cue at contact frame; region stingers land within ±100 ms of recolor start |
+| `14-tutorial.md` | `sfx.ui.secretary_note` is its `secretary-note` cue (one per Secretary bubble presentation) |
 | `09-news-feed.md` | `stg.news.teletype` implements its "muted teletype stinger, max 3/day" |
 | `04-influence-economy.md` | `stg.map.windfall` is its "coin" stinger; `sfx.hud.ip_credit`/`ip_debit` are its flyup sounds |
 | `02-world-atlas.md` | `stg.op.mirror_trace` is the Mirror Trace red stinger's audio |
@@ -519,4 +527,42 @@ Load order at runtime: P0 files preload at boot (before Title interactivity); P1
 | `15-architecture.md` | AudioDirector contract §7.1; no audio state in saves |
 | `16-balancing.md` | consolidates AUD-T01…AUD-T15 |
 
-**Open handoffs:** `07` — confirm the outcome-class field on the election report payload; `11` — confirm contact-frame timestamps for StampLand/SealPress; `15` — reserve the `AudioDirector` module name; map zoom decision decides `sfx.map.zoom_step` and the three ambient accents.
+### 9.1 Binding ↔ cue ID map (verified 1:1)
+
+11 §7 owns the bindings and their rate limits, and its SND-T01 references canonical cue IDs directly. Every SND-T01 binding resolves to exactly one cue defined in AUD-T08/AUD-T09 (rows that resolve by payload class are noted). The left column below preserves the legacy working names used during drafting — kept only as a traceability aid for the transition names in `10`/`11` prose. A cue ID bound in 11 with no inventory row here is a build defect (§0.1).
+
+| SND-T01 name (11 §7) | Cue ID here |
+|---|---|
+| `ui-tap` | `sfx.ui.tap` |
+| `ui-deny` | `sfx.ui.deny` |
+| `veil-rise` / `veil-drop` | `sfx.ui.sheet_open` / `sfx.ui.sheet_close` |
+| `tab-flick` | `sfx.ui.tab_switch` |
+| `panel-dock` / `panel-retract` | `sfx.ui.panel_dock` / `sfx.ui.panel_retract` |
+| `paper-slip` | `sfx.ui.ticker_unfurl` |
+| `stamp-land` | `sfx.ui.popup_stamp` |
+| `gavel` | `stg.election.favorable` / `.hostile` / `.mixed` (by outcome class, §3.3) |
+| `choice-commit` | `sfx.ui.choice_commit` |
+| `dossier-tuck` / `dossier-pull` | `sfx.ui.dossier_tuck` / `sfx.ui.dossier_pull` |
+| `acquire-stamp` | `sfx.org.node_purchase` (tiers T1–T3) / `stg.org.doctrine_major` (T4–T5) |
+| `flyup-credit` / `flyup-debit` | `sfx.hud.ip_credit` / `sfx.hud.ip_debit` |
+| `coin` (04) | `stg.map.windfall` (+ `sfx.map.windfall_pop` layered) |
+| `bubble-merge` | `sfx.map.bubble_merge` |
+| `flash-spawn` / `flash-escalate` | `sfx.map.flashpoint_spawn` / `sfx.map.flashpoint_escalate` |
+| `rim-shine` | `sfx.map.rim_shine` (first attainment additionally fires `stg.region.controlled`, §3.2) |
+| `chain-break` | `stg.region.liberated` |
+| `state-shift` | `sfx.map.state_shift` |
+| `arc-whisper` | `sfx.map.arc_whisper` |
+| `graph-open` / `graph-close` | `sfx.ui.graph_open` / `sfx.ui.graph_close` |
+| `seal-press` | `stg.meta.achievement` |
+| `toast-in` | `sfx.ui.toast_in` |
+| `tick-pause` / `tick-resume` / `tick-speed` | `sfx.hud.pause` / `sfx.hud.resume` / `sfx.hud.speed_shift` |
+| `refuse` | `sfx.ui.refuse` |
+| `ledger-fault` | `sfx.ui.ledger_fault` |
+| `iris-close` | `stg.meta.report` |
+| `teletype` (09) | `stg.news.teletype` |
+| `counter-warn` | `sfx.hud.counter_warn` |
+| `secretary-note` (14 — not in SND-T01) | `sfx.ui.secretary_note` |
+
+> New Canon: the 1:1 map above. Where 11 MOT-T03 marks a transition `—` (TitleDissolve, VeilDim/VeilLift, TickerFurl, PopupFade, MapFocus, InkSettle), it is silent here too.
+
+**Open handoffs:** `11` — confirm contact-frame timestamps for StampLand/SealPress; `15` — reserve the `AudioDirector` module name. (Resolved: `07` §6 defines the outcome-class field `audioOutcomeClass ∈ favorable | hostile | mixed` on the election report payload, consumed by AUD-T08 unchanged. Resolved: map zoom ships at 0.75×–3.0× per 10 UI-T07, so `sfx.map.zoom_step` and the three ambient accents stand.)

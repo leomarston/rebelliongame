@@ -2,7 +2,7 @@
 
 > **Owns (per canon §7):** election cycles per region (state machine, resolution math), faction families, election popups (vote %, turnout, effects), leadership & policy shifts, succession/coup rules for the non-democracies.
 > **Depends on:** `00-canon.md` (names, meters, calendar, difficulty); `02-world-atlas.md` (government type, cadence, first-election day, regional bonuses/tags — this doc never restates those numbers); `03-simulation.md` (tick pipeline step 3c/9d, modifier stack §3, `elections` RNG stream, SIM-T20/T22/T27); `04-influence-economy.md` (Election Levers IP cost, election Windfalls/IP awards); `upgrades/*.md` (`election.swing.add` writers, `election.window.add`, the `forecast()` contract in `upgrades/research.md` §1.3).
-> **Feeds:** `06-resistance.md` (ballot valve, stolen-election backfire), `08-events-*.md` (scandal/`topple` events, snap triggers), `09-news-feed.md` (headline hooks, generated-leader name pools), `10-ui-screens.md` / `11-ui-components-animation.md` (election card, report popup spec §6), `13-meta.md` (achievements, Directorate rider), `16-balancing.md` (all `TUNING:` tables here).
+> **Feeds:** `06-resistance.md` (ballot valve, stolen-election backfire; `06` §12.2 supplies the Ember-slate inputs RES-T12 that §3.7 here resolves), `08-events-*.md` (scandal/`topple` events, snap triggers), `09-news-feed.md` (headline hooks, generated-leader name pools), `10-ui-screens.md` / `11-ui-components-animation.md` (election card, report popup spec §6), `13-meta.md` (achievements, Directorate rider), `16-balancing.md` (all `TUNING:` tables here).
 
 > New Canon: everything in this document that `00-canon.md` and `02-world-atlas.md` do not state is hereby New Canon — the six faction families and their stances, the local party naming grammar, base-support matrices, the Docket/Stump/Count/Settling state machine, the vote-share and turnout formulas, the polling houses, the stolen-election rules, the 24-policy catalog, the leader-trait system, and the succession/coup procedures. Each section repeats a `> New Canon:` marker at its point of decision.
 
@@ -183,8 +183,9 @@ State behavior:
 2. **The Stump.** Vessel auto-selected on entry (§3.1); "Back a Bloc" enabled; polls publish every weekly gate (§3.6); election surfaces on the HUD/World-sheet at ≤30 days out per `03` step 9d (extended by `election.window.add`); Election Levers targeting validity remains 15–45 days out (SIM-T20, extended by the same key).
 3. **The Count.** Resolution runs inside tick step 3c in the fixed draw order POL-T11. The report popup (§6) queues immediately — election reports are exempt from the 1-popup/day event cap (`03` SIM-T26); simultaneous elections queue in region-index order.
 4. **The Settling.** Result modifiers are already live (written at The Count). Disputed-count rule: if |m_real| < 3 (POL-T10) AND PublicConfidence < 65 → Stability −2 one-time and a news headline on vote day + 1. Stolen-election detection lands at vote day + 5 (POL-T13). At +14 the region returns to Docket with the next date = vote day + cadence.
+5. **Collapse rule.** A vote day falling while the region is in Collapse (Stability < 10, canon §3.2) **proceeds** — the misery is already priced: the c_S/c_P raw-score terms, the POL-T05 valve or a registered Ember slate (§3.7), and turnout near its 32 floor make HOSTILE and slate outcomes the expected result. Collapse never postpones or annuls a Count; the only low-Stability ballot rule in Orbis is Ashkara's annulment check (POL-T10, Stability < 35). Succession windows likewise run through Collapse — Velgrad's interregnum rule (Stability < 25 at window close, POL-T18a) already covers the collapsed case.
 
-> New Canon: state names Docket, The Stump, The Count, The Settling; the 60-day campaign, 14-day aftermath, and the report-popup cap exemption.
+> New Canon: state names Docket, The Stump, The Count, The Settling; the 60-day campaign, 14-day aftermath, the report-popup cap exemption, and the Collapse rule (votes proceed at Stability < 10).
 
 - **Trigger:** day thresholds above (deterministic). **Effect:** state gates the actions listed. **UI surface:** Region panel election card shows state, countdown, vessel, last poll; map shows a small ballot-box pin on regions in The Stump (non-pulsing, per canon §5.6 pulse rule). **Interactions:** tick pipeline (`03` §1.2 steps 3c/9d), Research window extensions (`upgrades/research.md` RES-F2/X1), Operations targeting (SIM-T20), news feed (`09` campaign/result templates).
 
@@ -197,6 +198,24 @@ State behavior:
 - **UI surface:** ticker headline on snap call; election card flips to The Stump with a "SNAP" stamp. **Interactions:** events (`08` `topple` tag), Stability/PC ticks (`03`), Operations (targeting validity), atlas storylines (`02`).
 
 > New Canon: snap rules, probabilities, 45-day snap campaign, cadence re-anchoring, and the Levers-proof clean-election flag.
+
+### 2.4 Hooks exposed to 08
+
+`08-events-political-economic.md` §1.5 declares five hooks this doc must expose (consumed by EVT-PE-19/33/44/45/51/57, EVT-TM-24, EVT-WS-37; `15-architecture.md` persists the backing fields on `RegionPolitics`). Signatures and exact semantics:
+
+| Hook | Returns / does |
+|---|---|
+| `nextElectionDay(region)` | the next scheduled vote day (region in Docket or The Stump); `null` for Velgrad/Qassara/Tsingara (succession windows are not election days) and for suspended regions (§2.3) |
+| `lastElectionDay(region)` | day of the region's most recent Count; `null` before its first |
+| `lastMargin(region)` | \|m_real\| of the most recent Count, in percentage points (POL-T10 realized margin) |
+| `incumbentAligned(region)` | `true` iff the sitting government was seated by a FRIENDLY outcome (it was your vessel, §3.5) or by the bankrolled-junta rule (POL-T18c), and still holds office; `false` after any other seating — NEUTRAL, HOSTILE, HUNG caretakers, and slate wins included |
+| `moveElection(region, ±days)` | reschedules the next vote day; rules below |
+
+**moveElection semantics.** No-op for Velgrad/Qassara/Tsingara and for suspended regions (§2.3). The new date clamps to ≥ today + 45 — the snap-campaign minimum (§2.3). The regular cadence **re-anchors** from the moved date (next vote = moved day + cadence), exactly as for a snap. If the moved date lands within 60 days of today, the region enters (or stays in) The Stump immediately under §2.3's snap rules — 45-day campaign class, turnout −8 (POL-T09), "SNAP" stamp; the vessel auto-selects on entry if none is set (§3.1). If a `+days` move pushes the date beyond 60 days out, the region returns to Docket (polls stop; vessel and Back a Bloc reset on the next Stump entry). Swing lines scoped "this election" follow the moved date; Election Levers targeting validity (15–45 days out, SIM-T20) re-evaluates against it. All five hooks are deterministic — no `elections` draws (POL-T11 unchanged); the event that calls `moveElection` owns any randomness in choosing to call it.
+
+- **Trigger:** hook reads any tick; `moveElection` only from `08` effect scripts (`15` closed script registry). **Effect:** exactly as the table and semantics above. **UI surface:** the Region panel election card and the World-sheet Ballots row (§9) re-render on a moved date; ticker headline via the calling event. **Interactions:** events (`08` §1.5 consumers), state machine (§2.2–2.3 — Stump re-entry and re-anchoring), Operations (Levers window re-evaluation), save schema (`15`).
+
+> New Canon: the five hook signatures' exact semantics above, including `incumbentAligned` = FRIENDLY-seated (or bankrolled junta) and the moveElection clamp/re-entry/re-anchor rules.
 
 ---
 
@@ -306,7 +325,7 @@ High turnout floods machines and carries mass movements; low turnout is where bo
 
 ### 3.5 Outcome resolution (The Count)
 
-Definitions: vessel share `V_v` (if no vessel, substitute the leading non-hostile family); leading hostile-stance share `V_h`. **True margin** `m_true = V_v − V_h + turnout coupling`. One shock draw models the night itself.
+Definitions: vessel share `V_v` (if no vessel, substitute the leading non-hostile family); leading hostile-stance share `V_h` (a registered Ember slate counts as hostile-stance here — `V_h = max(leading hostile family, S_slate)`, §3.7). **True margin** `m_true = V_v − V_h + turnout coupling`. One shock draw models the night itself.
 
 ```
 u1 (annulment, Ashkara only, only if Stability < 35): u1 < 0.40 → ANNULLED → §8.4 (no further draws)
@@ -363,6 +382,47 @@ TUNING: POL-T12 — Polling constants
 > New Canon: the five polling-house names and the polling model above.
 
 - **Trigger:** weekly gate during The Stump. **Effect:** display only. **UI surface:** ticker item ("Civic Pulse: Free Quays Alliance 34% (±4)"), election card sparkline of successive polls, Forecast strip bands (Research). **Interactions:** Research suite (`upgrades/research.md` — precision gates), news feed (`09` poll templates), UI (`10` Forecast strip), determinism (hash-only noise).
+
+### 3.7 The Ember slate
+
+The resistance's own ballot line. `06-resistance.md` §12.2 owns the inputs (RES-T12, "interface consumed by 07"); this section owns how they resolve inside the vote model.
+
+**Registration.** At the 30-days-out election-window check (`03` step 9d — mid-Stump; the Stump opens at 60 days and the slate joins late, per `06`'s announcement rule), any eligible region with Resistance ≥ 40 registers the **Ember slate** for that election. MANAGED (Ashkara) is excluded — a single-list approval ballot has no line to join; its resistance pressure routes through the annulment check, consistent with `06` §12.2's autocracy note. The base share reads R on announcement day and is fixed thereafter (RES-T11 counterplay: reduce R below 40 *before* announcement to shrink or prevent the seed).
+
+**Share carve-out.** The slate is not a seventh family and does not enter the §3.2 normalization. It takes its share off the top; the six families rescale into the remainder:
+
+```
+S_slate = clamp(0.45 × R_announce, 5, 45)          # RES-T12 base
+        + RES-T12 adjustment lines                 # Campaign +2 (+3 Tribune), Meridian +5, martyr +8,
+                                                   # Levers −12, Media Blitz −4, Disinformation −4
+S_slate = clamp(S_slate, 2, 60)                    # final clamp, New Canon here
+V_f     = (100 − S_slate) × raw_f / Σ_g raw_g      # §3.2 shares fill the remainder
+```
+
+While a slate is registered, the POL-T05 ballot-pressure valve rows (VER/GRN, and PAL backlash) are **skipped** for that election — the movement runs its own line instead of lending votes; the valve is superseded, not stacked. The §9 electoralist-cell flag still applies during The Stump. Election Levers is not double-counted within one pool: its −12 pp (RES-T12) hits the slate's slice, and its +12 swing (SIM-T22) still lands on the vessel inside the remainder — one op, two ledgers, one pool each.
+
+**Outcome.** At The Count the slate counts as a hostile-stance line: §3.5's `V_h` becomes `max(leading hostile family share, S_slate)`; m_true, shock, and reconciliation run unchanged. If `m_real ≤ 0` and the slate holds the largest hostile share, the result is a **slate win** — a HOSTILE-class outcome whose payload is POL-T14 HOSTILE (read RES-T12's "SIM-T27 hostile payload" citation as POL-T14, which superseded that table — §10) plus RES-T12's extras: Resistance −20 one-time ("into the ministries"), `inf.growth.mult ×0.75` and `res.decay.add −0.03` region-scope for the cycle. The R −20 **replaces** the POL-T14 ballot-valve −8; they do not stack.
+
+TUNING: POL-T20 — Ember slate resolution (share inputs owned by RES-T12; resolution owned here)
+| Constant | Value |
+|---|---|
+| Eligible formats | BALLOT-P, BALLOT-L, ASSEMBLY, CONCLAVE; MANAGED (Ashkara) excluded — pressure routes through annulment (POL-T10, `06` §12.2) |
+| Registration | Resistance ≥ 40 on announcement day (30 days out, `03` step 9d); once per election; base share reads R that day |
+| Final share clamp | S_slate ∈ [2, 60] pp after all RES-T12 lines |
+| Normalization | slate off the top; families share the remainder: `V_f = (100 − S_slate) × raw_f / Σ raw_g` |
+| Valve supersession | POL-T05 ballot-pressure valve rows skipped in any election with a registered slate |
+| Outcome class | slate is hostile-stance in §3.5 (`V_h = max(leading hostile family, S_slate)`); slate win = HOSTILE class: POL-T14 HOSTILE payload + RES-T12 extras; R −20 replaces the valve −8 |
+| Slate government | no POL-T02 family rider, no POL-T15 policy (the payload *is* the program); leader generated (§7.2, POL-T11 #5 draws) from the slate deck {Reformer, Incorruptible, Charismatic, Strongman} |
+| Scandal precedence | the POL-T13 detection draw (POL-T11 #3) runs first where its flag is set; if it detects, The Stolen Ballot fires alone; otherwise RES-T12's deterministic **Stolen Ballot discovered** (slate loses by < 5 pp, Levers used, `press-freedom` OR meridianFormed) fires at vote day + 5 with RES-T12's payload — one scandal per election, never both |
+| forecast() / polls | slate included from registration: S_slate with current lines (jitter 0 in `forecast()`); W and RES-F2/X1 bands use the slate-aware m_true; published polls print the slate row at the same MoE; pre-registration, `forecast()` shows a display-only "slate projected" flag if R ≥ 40 today |
+| Turnout | no slate term — POL-T09 unchanged (mobilization is already priced by tags, R-driven stats, and the coupling) |
+| Draws | none added — POL-T11 is unchanged (slate share deterministic; RES-T12 discovery deterministic) |
+
+**Report popup (§6).** A registered slate adds one results row: display name **the Ember Slate**, an ember glyph in place of the family chip (`06` §12.2), ordered by share like every other row. BALLOT-P: the slate contests round one and, if top-two, takes the round-two hostile slot. BALLOT-L / ASSEMBLY / CONCLAVE: seats, pledges, and colleges derive from its displayed share per POL-T06. A slate win prints the outcome line "New Government: the Ember Slate — <leader title + name>" and the RES-T12 payload lines in the effects block.
+
+- **Trigger:** registration at `03` step 9d; resolution at The Count. **Effect:** exactly POL-T20 + RES-T12. **UI surface:** election card and polls gain the ember-glyph row from registration day; report popup per above; ticker via `06`'s `res.slate.registered` / `res.slate.result` headline hooks (`09`). **Interactions:** Resistance (`06` — RES-T12 inputs, Campaign action, R −20 conversion), Operations (Levers/Blitz/Disinformation counter lines), Exposure (deterministic discovery), forecast/Research (`upgrades/research.md`), news (`09`).
+
+> New Canon: the carve-out normalization, the [2, 60] final clamp, POL-T05 valve supersession, slate = hostile-stance for §3.5 (HOSTILE class on a win, POL-T14 payload superseding RES-T12's stale SIM-T27 citation, R −20 replacing the valve −8), the no-rider/no-policy slate government and its trait deck, the POL-T13-first scandal precedence, and the forecast/poll/turnout treatment — all of POL-T20. `16-balancing.md` §14 consolidates this ruling alongside RES-T12.
 
 ---
 
@@ -465,26 +525,28 @@ Reference pattern (canon §5.5 "election report"; visual language canon §5.7 �
 **Layout, top to bottom:**
 1. Stamp row: seal glyph + "ELECTION REPORT" (serif, small caps) + date (canon calendar).
 2. Title: region name; subtitle: government type (atlas string) + format tag.
-3. Results table: one row per party — local party name, family chip, vote % (or approval %), seats/pledges/colleges per POL-T06. Order: descending share. BALLOT-P shows a "Round Two" pair above a collapsed round-one list.
+3. Results table: one row per party — local party name, family chip, vote % (or approval %), seats/pledges/colleges per POL-T06. Order: descending share. BALLOT-P shows a "Round Two" pair above a collapsed round-one list. A registered Ember slate adds one row, ember glyph in place of the family chip (§3.7).
 4. Turnout line: "Turnout NN.N%" (+ "SNAP" stamp when applicable).
 5. Outcome line: "New Government: <party> (<family>) — <leader title + name>" or "Re-elected: …" / "Hung chamber — caretaker continues" / "Ballot annulled — junta interregnum".
 6. Effects block: one effect per line, prefixed `+` (favorable to the organization, influence green `#3fae6a`) or `−` (unfavorable, resistance crimson `#c23b33`); exact numbers and durations in parentheses; order: alignment payload → family rider → policies → IP/Windfall awards → flags.
 7. Footer buttons: `[ACKNOWLEDGE]` `[OPEN REGION]`.
 
-> New Canon: the +/− effect-line convention (glyph, colors, ordering) — `10-ui-screens.md` and `11-ui-components-animation.md` must consume it unchanged.
+**Report payload.** The report's data payload carries **`audioOutcomeClass`** for `12-audio.md` (AUD-T08 election stingers, cited there by this field name): FRIENDLY → `favorable`; HOSTILE (Ember-slate wins included, §3.7) → `hostile`; everything else — NEUTRAL, HUNG/caretaker, ANNULLED/junta interregnum — → `mixed`. Succession and Congress reports (§8, which reuse this popup skeleton) always carry `mixed`. The mapping is total: every report arrival selects exactly one stinger deterministically.
+
+> New Canon: the +/− effect-line convention (glyph, colors, ordering) — `10-ui-screens.md` and `11-ui-components-animation.md` must consume it unchanged; and the `audioOutcomeClass` payload field with the mapping above — `12-audio.md` AUD-T08 consumes the field name unchanged.
 
 **Example 1 — standard (BALLOT-L), Solmara, Day 320:**
 
 ```
 ▣ ELECTION REPORT — 20 Frost 2041
-SOLMARA — Unitary parliamentary republic · BALLOT-L (218 seats)
+SOLMARA — Unitary parliamentary republic · BALLOT-L (90 seats)
 
-  Old Harbor League        HEA   31.4%   68 seats
-  Free Quays Alliance      FRE   24.9%   54 seats   ← vessel
-  Dockhands' Union         SEA   15.7%   34 seats
-  Seawall Party            PAL   13.2%   29 seats
-  Clean Slate Party        VER    9.6%   21 seats
-  Green Terrace Union      GRN    5.2%   12 seats
+  Old Harbor League        HEA   31.4%   28 seats
+  Free Quays Alliance      FRE   24.9%   22 seats   ← vessel
+  Dockhands' Union         SEA   15.7%   14 seats
+  Seawall Party            PAL   13.2%   12 seats
+  Clean Slate Party        VER    9.6%    9 seats
+  Green Terrace Union      GRN    5.2%    5 seats
 
   Turnout 61.3%
 
@@ -687,7 +749,7 @@ TUNING: POL-T19 — Cross-system constants owned here
 |---|---|
 | WSI ← elections | peaceful transfer of power in a region with Population ≥ 500M: WSI +1 one-time; annulment/coup/interregnum: WSI −2 one-time; Stolen Ballot scandal: WSI −1 one-time (POL-T13); leader Warhawk/Peacemaker: ∓0.2/month (POL-T16) |
 | Resistance ← elections | ballot valve ±(POL-T14); valve raw-score terms (POL-T05); stolen scandal +8 & growth rider (POL-T13); HOSTILE governments slow decay (`res.decay.add −0.02`, SIM-T27) |
-| Resistance-aligned factions | in regions at Movement+ (Resistance ≥ 40), VER/GRN function as the movement's electoral arm (POL-T05 valve); `06-resistance.md` may flag a cell "electoralist": while flagged, its exposé action weight ×0.5 during The Stump (it saves the file for the count) |
+| Resistance-aligned factions | in regions at Movement+ (Resistance ≥ 40) with no registered Ember slate, VER/GRN function as the movement's electoral arm (POL-T05 valve); once a slate registers, it supersedes the valve and the movement contests directly (§3.7, POL-T20); `06-resistance.md` may flag a cell "electoralist": while flagged, its exposé action weight ×0.5 during The Stump (it saves the file for the count) |
 | Exposure ← elections | Levers botch +5 (SIM-T21); MED-B5 receipts +1/launch; Stolen Ballot +4 eventGain; Open Archives Act +2; Velgrad loser-backing +2 |
 | Economy events ← elections | policies POL-14/16/17/18/22 modify economy-event behavior; economy-category events during The Stump also shift polls via c_E on their stat effects (no special code — the shares just move) |
 | News (`09` hooks) | template hooks: `ELEC_STUMP_OPEN`, `ELEC_POLL` (party, share, MoE, house), `ELEC_RESULT_<CLASS>`, `ELEC_HUNG`, `ELEC_ANNULLED`, `ELEC_SNAP`, `ELEC_DISPUTED`, `ELEC_STOLEN_SCANDAL`, `SUCC_WINDOW_OPEN`, `SUCC_RESULT_<FACTION>`, `CONGRESS_RESULT_<FACTION>`, `POLICY_ENACTED` (policy, party, region), `LEADER_CHANGE` (leader, cause) — parameters in parentheses; `09` owns wording |
@@ -703,7 +765,7 @@ TUNING: POL-T19 — Cross-system constants owned here
 
 ## 10. Consolidation notes for 16-balancing
 
-- All numeric authority here lives in POL-T01 … POL-T19; `16-balancing.md` consolidates them verbatim.
-- This doc **refines** (permitted by their owners): SIM-T27 payload table (superseded by POL-T14), SIM-T03 `elections` draw sites (superseded by POL-T11), SIM-T27 cycle/first-election defaults (superseded by atlas calendars + §2).
-- This doc **does not touch:** Election Levers cost/risk/duration/payload numbers (SIM-T20/T22, `04`), atlas cadences and succession triggers (`02`), swing-writer node values (`upgrades/*`), Windfall IP amounts (`04`).
-- Open handoffs: `09` name pools (§7.2) and headline hooks (POL-T19); `10`/`11` popup spec and Ballots row (§6, §9); `06` electoralist flag and route-spread policy hook (POL-T15 POL-10); `08` `topple` tag and scandal/health events (§2.3, §7.3); `13` archetype rider consolidation (POL-T08b) and achievement flags (POL-T19).
+- All numeric authority here lives in POL-T01 … POL-T20; `16-balancing.md` consolidates them verbatim.
+- This doc **refines** (permitted by their owners): SIM-T27 payload table (superseded by POL-T14), SIM-T03 `elections` draw sites (superseded by POL-T11), SIM-T27 cycle/first-election defaults (superseded by atlas calendars + §2), and RES-T12's slate-win citation (`06` §12.2's "SIM-T27 hostile payload" is read as POL-T14 HOSTILE, §3.7).
+- This doc **does not touch:** Election Levers cost/risk/duration/payload numbers (SIM-T20/T22, `04`), atlas cadences and succession triggers (`02`), swing-writer node values (`upgrades/*`), Windfall IP amounts (`04`), RES-T12 share inputs (`06` owns the values; §3.7 owns their resolution).
+- Open handoffs: `09` name pools (§7.2) and headline hooks (POL-T19); `10`/`11` popup spec and Ballots row (§6, §9); `06` electoralist flag and route-spread policy hook (POL-T15 POL-10); `08` `topple` tag and scandal/health events (§2.3, §7.3) — the `08` §1.5 hook signatures are honored in §2.4; `12` consumes the `audioOutcomeClass` field (§6); `13` archetype rider consolidation (POL-T08b) and achievement flags (POL-T19); `16` §14 to consolidate POL-T20 and the RES-T12 rulings (§3.7).

@@ -230,7 +230,7 @@ Six continents, **24 regions**. Names and one-line identities are canon; full pr
 - **Influence growth** in a region ≈ base 0.15/day at Foothold, scaled by (Doctrines, Infrastructure, Development match, Media presence, neighbor influence via routes) and damped by (Intelligence Activity, Public Confidence, active Resistance).
 - **Resistance growth** ≈ triggered by low Stability, high Influence with low Public Confidence ("occupied feeling"), exposé events; spreads along adjacency; organizes at thresholds 20/40/60 into **Cell → Movement → Front**.
 - **Exposure** rises from: failed ops, exposés (+1..+5), Controlled-region journalism (each wealthy uncontrolled region contributes drip), Reckoning phase passive tick. Falls from: Disinformation ops, specific Doctrines, capped at −0.5/day net decline.
-- **IP economy target**: a winning Standard run lasts ~2.5–4 game years (900–1400 days ≈ 35–60 real minutes) and earns **1200–2000 IP total**; full Doctrine catalog costs ~4200–4800 IP → forces build choices. Upgrade cost tiers: T1 8–14, T2 15–25, T3 26–45, T4 50–80, T5 90–150.
+- **IP economy target**: a winning Standard run lasts ~2.5–4 game years (900–1400 days ≈ 35–60 real minutes) and earns **1200–2000 IP total** (P10–P90 envelope of winning runs; the theoretical all-source ceiling may exceed the band by ≤8%, i.e. ≤2150 — master ledger in `16-balancing.md` BAL-T17); full Doctrine catalog costs ~4200–4800 IP → forces build choices. Upgrade cost tiers: T1 8–14, T2 15–25, T3 26–45, T4 50–80, T5 90–150.
 - **Operative pool**: start 2, +1 per relevant Doctrine tier (max 10). Operation durations 5–30 days.
 
 RNG: seeded (`mulberry32`), one stream per subsystem (events, elections, resistance, news) for save-stable determinism.

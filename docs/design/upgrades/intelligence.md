@@ -6,7 +6,7 @@
 >
 > The organization's product is certainty. It is manufactured in rooms without windows, by people without names, from other people's mistakes.
 
-> New Canon: The Intelligence tree uses a **5/4/3/2/1** tier shape (15 nodes) totaling **451 IP** — a permitted variance from ECO-T07's default 4/4/4/2/1 ladder, inside the canon per-tree envelope of 420–480 IP. Tier gates from ECO-T07 apply unchanged: T2+ requires owning ≥2 nodes of the previous tier in this tree; the T5 capstone requires **both** T4 nodes. With Economy 455, Infrastructure 474, Security 478 (`upgrades/security.md`, the paired build), and the other six trees at the 455 default, the catalog totals **4,588 IP** — inside canon's 4,200–4,800.
+> New Canon: The Intelligence tree uses a **5/4/3/2/1** tier shape (15 nodes) totaling **451 IP** — a permitted variance from ECO-T07's default 4/4/4/2/1 ladder, inside the canon per-tree envelope of 420–480 IP. Tier gates from ECO-T07 apply unchanged: T2+ requires owning ≥2 nodes of the previous tier in this tree; the T5 capstone requires **both** T4 nodes. With Economy 455, Infrastructure 474, Security 478 (`upgrades/security.md`, the paired build), Technology 461, Research 474, and the remaining four trees at the 455 default, the catalog totals **4,613 IP** (final matrix: `16-balancing.md` BAL-T18a) — inside canon's 4,200–4,800.
 
 > New Canon: This tree uses the **conditional doctrine rider** rule defined in `upgrades/economy.md` (region-state-scoped modifiers re-evaluated daily at tick step 8b, zero RNG).
 
@@ -221,7 +221,7 @@ TUNING: INT-B4
 | Field | Value |
 |---|---|
 | Trigger | Purchase (permanent); conditional rider re-evaluated daily |
-| Effect | `operative.cap.add +1` — the tree's **T3 Operative**; `inf.growth.mult ×1.10` in every region with Intelligence Activity ≥ 60 (Day 1: Tsingara 92, Velgrad 90, Kestrel Isles 88, Ashkara 82; the Pattern/Reckoning phase bumps push more regions over the line — hard targets get softer exactly when the world hardens) |
+| Effect | `operative.cap.add +1` — the tree's **T3 Operative**; `inf.growth.mult ×1.10` in every region with Intelligence Activity ≥ 80 (Day 1: Tsingara 92, Velgrad 90, Kestrel Isles 88, Ashkara 82; the Pattern/Reckoning phase bumps push more regions over the line — hard targets get softer exactly when the world hardens) |
 | Regional rider | **Norvela**: the NOR-BONUS Glass Charter op fail-risk surcharge drops from **+20 pp to +10 pp** — the auditor pre-clears your paperwork |
 | Trade-off | `heat.add +2` — deep cover is expensive to service, and money moves |
 | UI surface | New slot token ("Second Life"); Region panel shows the conditional multiplier where live; Norvela rider chip |
@@ -360,7 +360,7 @@ TUNING: **INT-T22 — Whole-tree aggregate deltas (all 15 nodes owned)**
 | `op.fail.exposure.add` | −1.0 (−1.5 with Dead Letters) | ~9 failures per reference run → ≈ −9 raw Exposure |
 | `op.duration.mult` / `op.cost.mult` | ×0.90 global / ×1.10 global, Extraction ×0.75 | net Extraction cost 10 IP (12 × 1.10 × 0.75) |
 | `intel.daily.add` | −0.015 (I≥25) −0.05 (I≥40) −0.03 (global) → −0.095 stacked | equilibrium ≈ −2.4 A in deep holdings (convergence 0.04) |
-| `inf.growth.mult` | ×1.05 global; ×1.155 where A ≥ 60 | the hard-target statement |
+| `inf.growth.mult` | ×1.05 global; ×1.155 where A ≥ 80 | the hard-target statement |
 | `res.growth.mult` | ×0.95 global | multiplies with Security's suppression stack |
 | Heat net | **0** (+2 B4, −2 A5) | the quiet tree; Heat comes from *using* the bench (+2/op) |
 | `coh.eq.add` | +3 | offsets one Mirror Banks; Administration is the deep fix |

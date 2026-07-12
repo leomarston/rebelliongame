@@ -1,7 +1,7 @@
 # VEIL — 13 Meta Systems
 
-> Owns: the achievement catalog (66 seals), all run and lifetime statistics, the end-of-game report content, the full difficulty modifier matrix and assist policy, save/load and the on-disk format, and every replayability system — archetype variant victories, mutators, the Weekly Cipher, the Legacy Ledger, and first-run gating.
-> Consumes: canon `00-canon.md` (§5.2 archetype chain, §5.3 difficulty, §5.4 victory/defeat); `03-simulation.md` (SIM-T01 autosave cadence, SIM-T03 RNG streams, SIM-T23 difficulty constants, §2.3 save invariance); `04-influence-economy.md` (ECO-T13, anti-farm register §8.3); `06-resistance.md` (RES-T13); `08-events-resistance-security.md` (RSEV-T03); `10-ui-screens.md` (S-10/S-11/S-12/S-13 surface contracts, UI-T11 save system, UI-T12 Legacy conversion, six statistics categories).
+> Owns: the achievement catalog (66 seals), all run and lifetime statistics, the end-of-game report content, the full difficulty modifier matrix and assist policy, save/load and the on-disk format, and every replayability system — the archetype rider matrix and variant victories, mutators, the Weekly Cipher, the Legacy Ledger, and first-run gating.
+> Consumes: canon `00-canon.md` (§5.2 archetype chain, §5.3 difficulty, §5.4 victory/defeat); `03-simulation.md` (SIM-T01 autosave cadence, SIM-T03 RNG streams, SIM-T23 difficulty constants, §2.3 save invariance); `04-influence-economy.md` (ECO-T13, anti-farm register §8.3); `06-resistance.md` (RES-T13); `07-politics-elections.md` (POL-T08b Directorate rider values); `08-events-resistance-security.md` (RSEV-T03); `10-ui-screens.md` (S-10/S-11/S-12/S-13 surface contracts, UI-T11 save system, UI-T12 Legacy conversion, six statistics categories).
 > Feeds: `15-architecture.md` (save schema, meta store), `16-balancing.md` (all `TUNING:` tables herein).
 
 The run ends. The organization is judged, filed, and — if the Director was careful — never named. This document is the filing system.
@@ -12,7 +12,7 @@ The run ends. The organization is judged, filed, and — if the Director was car
 
 - **Region-state shorthand:** `Foothold+` = Influence ≥ 1; `Entrenched+` = Influence ≥ 25; `Dominated+` = Influence ≥ 60 (Dominated or Controlled); `Controlled` = Influence ≥ 90 AND Resistance < 10 (canon §3.2).
 - **Verdict enum** (exact strings, used by achievements, statistics, and the report):
-  - Victories: `SILENT_HEGEMONY`, `MANDATE_OF_SILENCE`, plus the seven variant verdicts of META-T09: `GOLDEN_LEDGER`, `VERTICAL_MONOPOLY`, `LONG_GAME`, `UNBROKEN_RITE`, `SIGNAL_SATURATION`, `HUNDRED_YEAR_TABLE`, `ONE_VOICE`.
+  - Victories: `SILENT_HEGEMONY`, `MANDATE_OF_SILENCE`, plus the seven variant verdicts of META-T10: `GOLDEN_LEDGER`, `VERTICAL_MONOPOLY`, `LONG_GAME`, `UNBROKEN_RITE`, `SIGNAL_SATURATION`, `HUNDRED_YEAR_TABLE`, `ONE_VOICE`.
   - Defeats: `RECKONING_COMPLETES`, `ERADICATION`, `WORLD_COLLAPSE`, `RESIGNATION` (per UI-T11 ABANDON RUN).
 - **Evaluation timing:** every condition in this document is tested against the day's **final state at tick step 13 (EMIT)** — never mid-pipeline — plus two extra evaluation points: Org Creation (name/emblem conditions) and the S-13 report (verdict conditions). "Simultaneously" always means "in one step-13 snapshot".
 - **Two stores:** run-scoped data lives inside the save (travels with export/import); lifetime data lives in the meta store (`veil.meta`, §5.6) and never travels inside a save.
@@ -28,12 +28,12 @@ The run ends. The organization is judged, filed, and — if the Director was car
 - **Trigger:** conditions in META-T02 evaluated per §0 timing. Each seal earns **once per profile, ever** (lifetime flags in `veil.meta`).
 - **Effect:** seal flips to earned; its Legacy Marks reward (META-T01) is credited to the meta store **immediately at the earn moment** (not deferred to the report). Multiple earns in one day queue their toasts through the UI-T02 popup queue.
 - **UI surface:** S-10 Achievements (10 §11): seal grid, SealPress earn toast, flip-card criteria, `▒ REDACTED ▒` for hidden seals until earned. The header count renders **EARNED n/66** (this catalog fixes the size 10 left open). Rarity on the flip card is **app-local**: `runs that earned it ÷ completed runs`, since VEIL has no server.
-- **Interactions:** statistics (§2 — every condition reads §2 stat keys or 03 sim flags, so achievements are free once stats exist); Legacy Ledger (§6.5 — Marks are its only income besides UI-T12 conversion); anti-farm register (`04` §8.3 — no seal below rewards a loop that register closes); difficulty (§4 — no seal is difficulty-gated except where its condition names one).
+- **Interactions:** statistics (§2 — every condition reads §2 stat keys or 03 sim flags, so achievements are free once stats exist); Legacy Ledger (§6.4 — Marks are its only income besides UI-T12 conversion); anti-farm register (`04` §8.3 — no seal below rewards a loop that register closes); difficulty (§4 — no seal is difficulty-gated except where its condition names one).
 
 **Policy rows (normative):**
 
 1. All seals are earnable on **any difficulty** unless the condition names one (ACH-12, ACH-16).
-2. **Day-bounded seals** (ACH-13, 14, 15, 16, 34, 46) are disabled for the run while any SOFT mutator (META-T10) or the Long Fuse assist (META-T07) is active.
+2. **Day-bounded seals** (ACH-13, 14, 15, 16, 34, 46) are disabled for the run while any SOFT mutator (META-T11) or the Long Fuse assist (META-T07) is active.
 3. The **Long Fuse** assist additionally disables all Gold-tier seals for the run (the noted exception of §4.2; no other assist touches achievements).
 4. Weekly Cipher runs earn seals normally. Imported Dossiers earn run seals normally; earned-seal flags themselves never travel inside a save.
 5. Defeat is a valid earn moment (ACH-65, ACH-66 exist to be lost gracefully).
@@ -61,7 +61,7 @@ TUNING: **META-T02 — Achievement catalog (66)**
 | ACH-01 | The First Leaf | `life.wins` transitions 0 → 1 (first victory, any verdict in the victory set) | no | Bronze | 2 |
 | ACH-02 | The Whole Board | run verdict = `SILENT_HEGEMONY` | no | Silver | 5 |
 | ACH-03 | A Year of Quiet | run verdict = `MANDATE_OF_SILENCE` | no | Gold | 10 |
-| ACH-04 | By Other Means | run verdict ∈ the seven META-T09 variant verdicts | no | Silver | 5 |
+| ACH-04 | By Other Means | run verdict ∈ the seven META-T10 variant verdicts | no | Silver | 5 |
 | ACH-05 | Ledger Closed | victory with `run.archetype` = The Syndicate | no | Silver | 5 |
 | ACH-06 | Company Town | victory with `run.archetype` = The Combine | no | Silver | 5 |
 | ACH-07 | Handlers' Holiday | victory with `run.archetype` = The Directorate | no | Silver | 5 |
@@ -113,9 +113,9 @@ TUNING: **META-T02 — Achievement catalog (66)**
 | ACH-53 | Leaky Vessel | victory with `run.org.defections` ≥ 3 | yes | Silver | 5 |
 | ACH-54 | Broke It, Bought It | a region that entered Collapse (Stability < 10) later reads Stability ≥ 50.000 AND Influence ≥ 60.000 in the same run | yes | Silver | 5 |
 | ACH-55 | The Gardener | WSI ≥ 70.000 for 365 consecutive days | no | Silver | 5 |
-| ACH-56 | House Rules | victory with ≥ 1 mutator active (META-T10) | no | Silver | 5 |
+| ACH-56 | House Rules | victory with ≥ 1 mutator active (META-T11) | no | Silver | 5 |
 | ACH-57 | Glass Orbis | victory with the Transparent World mutator active | no | Gold | 10 |
-| ACH-58 | Calibrated | a Weekly Cipher run (§6.4) reaches any verdict | no | Bronze | 2 |
+| ACH-58 | Calibrated | a Weekly Cipher run (§6.3) reaches any verdict | no | Bronze | 2 |
 | ACH-59 | Self-Made Rival | a Weekly Cipher score strictly exceeds `life.weekly.bestEver`, with ≥ 1 previously scored week on record | no | Silver | 5 |
 | ACH-60 | Patron of Small Things | first Legacy Ledger purchase (`life.marksSpent` transitions 0 → >0) | no | Bronze | 2 |
 | ACH-61 | Brand Loyalty | reach any verdict with `run.emblemDefault` = true (the Org Creation default emblem, never edited) | yes | Bronze | 2 |
@@ -136,7 +136,7 @@ Flavor discipline: seal one-liners (S-10 hover) are owned by `09-news-feed.md`'s
 - **Trigger:** counters increment from tick step 13 diff events; series sample once per game day at step 13 (UI-T08 cadence).
 - **Effect:** exact keys below; integers and milli-points only (SIM-T02 discipline). Lifetime rows update **exactly once**, when the S-13 report absorbs the run (10 §14 "meta writes — event, exactly once").
 - **UI surface:** S-11 Statistics (10 §12): six canonical categories **TENURE, TERRITORY, OPERATIONS, BALLOTS, THE RECKONING, LEDGER**, two columns THIS RUN / ALL TIME; chevron rows open graphs (Days→World Graph, Territory→Influence Graph, Reckoning→Exposure Graph, Ledger→IP line). The full sheet reappears on S-13 page 2.
-- **Interactions:** achievements (§1 conditions read these keys); end-of-game report (§3 renders them); save system (§5 — run stats serialize inside the save); Weekly Cipher (§6.4 scoring reads `daysGoverned`, `peakExposure`, `ipEarned.total`).
+- **Interactions:** achievements (§1 conditions read these keys); end-of-game report (§3 renders them); save system (§5 — run stats serialize inside the save); Weekly Cipher (§6.3 scoring reads `daysGoverned`, `peakExposure`, `ipEarned.total`).
 
 ### 2.2 Per-run stat catalog (the row list 10 delegates)
 
@@ -149,7 +149,7 @@ Keys are `run.<category>.<name>`. Types: `int`, `mpt` (milli-points), `day`, `en
 | daysGoverned | day | current day (final = run length) |
 | verdict | enum | §0 verdict enum; unset while running |
 | archetype / difficulty / startRegion / orgName | enum | fixed at Org Creation |
-| mutators | list | active META-T10 mutator ids |
+| mutators | list | active META-T11 mutator ids |
 | seedCipher | string | the run seed as Cipher (§5.5) |
 | emblemDefault | bool | true if the default emblem proposal was never edited |
 | pauses | int | count of player pause actions |
@@ -250,7 +250,7 @@ TUNING: **META-T03 — Statistics sampling and retention**
 | life.regionsControlledEver[24] | flags, canonical region index order (03 §0) — feeds ACH-39 |
 | life.marksEarned / marksSpent | Legacy Marks economy |
 | life.achievementsEarned[66] | earn flags + earn dates (canon calendar) |
-| life.weekly.participated / bestByWeek{weekIndex→score} / bestEver | Weekly Cipher record (§6.4) |
+| life.weekly.participated / bestByWeek{weekIndex→score} / bestEver | Weekly Cipher record (§6.3) |
 | life.dossierExports / dossierImports | §5 usage counters |
 
 ALL TIME column rows in S-11 are the Σ/max analogues of §2.2; empty profile renders "—" per 10 §12.
@@ -356,7 +356,7 @@ TUNING: **META-T06 — Difficulty master matrix (consolidation; sources authorit
 
 ### 4.2 Assist toggles
 
-**Trigger:** S-12 Settings, changeable any time (assists are preferences, not difficulty). **Effect:** per table. **UI surface:** S-12 DISPLAY/GAMEPLAY groups; active assists that carry an achievement note show a small quill glyph on the HUD date chip. **Interactions:** achievements (§1.1 policy rows 2–3), speed controls (03 §1.1 — Slow Burn adds a tick rate, never changes tick math), Weekly Cipher (§6.4 — only Long Fuse suspends scoring), map rendering (colorblind patterns owned by 11).
+**Trigger:** S-12 Settings, changeable any time (assists are preferences, not difficulty). **Effect:** per table. **UI surface:** S-12 DISPLAY/GAMEPLAY groups; active assists that carry an achievement note show a small quill glyph on the HUD date chip. **Interactions:** achievements (§1.1 policy rows 2–3), speed controls (03 §1.1 — Slow Burn adds a tick rate, never changes tick math), Weekly Cipher (§6.3 — only Long Fuse suspends scoring), map rendering (colorblind patterns owned by 11).
 
 TUNING: **META-T07 — Assist toggles and achievement policy**
 
@@ -459,7 +459,7 @@ The run seed renders as a **Cipher**: uint32 in Crockford base32, 8 characters, 
 
 ## 6. Replayability
 
-### 6.1 Archetype unlock chain and variant victories
+### 6.1 Archetypes: unlock chain, rider matrix, and variant victories
 
 **Trigger:** the canon §5.2 chain — each victory (any verdict in the victory set) with archetype N unlocks archetype N+1; The Chorus requires a Dynasty win on **Brutal or Mythic** (Mythic satisfies "on Brutal" — it is Brutal plus). Unlock stamps on S-13 page 3; sealed cards on S-02 show their unlock line. **Effect:** variant victories below are additional win conditions checked as tick step **12f**, after the canon §5.4 checks 12a–e (canon verdicts win same-day ties); each is live **only while playing its archetype**. **UI surface:** a "MANDATE" progress row on the Org sheet → Overview (current values vs. thresholds); S-13 verdict stamp. **Interactions:** each row names ≥ 2 systems; all feed UI-T12 conversion and ACH-04.
 
@@ -467,7 +467,7 @@ TUNING: **META-T10 — Variant victories (all seven, exact)**
 
 | Archetype | Verdict (stamp) | Condition (one step-13 snapshot unless noted) | Interacts with |
 |---|---|---|---|
-| The Syndicate | `GOLDEN_LEDGER` | `run.ledger.ipEarned.total` ≥ 3,000 AND ≥ 12 regions Dominated+ AND Exposure < 50.000 | 04 IP economy; Windfall pipeline (Syndicate ×1.20) |
+| The Syndicate | `GOLDEN_LEDGER` | `run.ledger.ipEarned.total` ≥ 1,800 AND ≥ 12 regions Dominated+ AND Exposure < 50.000 | 04 IP economy (canon §6 envelope 1,200–2,000; BAL-T17 ceiling ≤ 2,150 keeps this demanding); Windfall pipeline (Syndicate ×1.20) |
 | The Combine | `VERTICAL_MONOPOLY` | Technology Doctrine tree complete AND ≥ 12 regions with Infrastructure ≥ 70.000 AND Influence ≥ 60.000 each | Technology tree (discount); 03 §4.7 Infrastructure |
 | The Directorate | `LONG_GAME` | `run.ballots.stolenWinsUndetected` ≥ 10 AND ≥ 12 regions Dominated+ AND Exposure < 60.000 | 07 elections; Election Levers ops |
 | The Order | `UNBROKEN_RITE` | Meknara Controlled for 720 consecutive days AND `meridianFormed` = false AND ≥ 10 regions Dominated+ | 02 Meknara synergy; 03 §6.1 Exposure phases |
@@ -479,9 +479,27 @@ Streak conditions persist their counters in the save (`sim.ratchets`). All varia
 
 > New Canon: The seven variant verdicts, their exact conditions, tick step 12f ordering, the MANDATE progress row, and "Brutal or Mythic" satisfying the Chorus unlock.
 
+**The rider matrix.** Canon §5.2 states each archetype's twist in words; this table is the numbers — the single source six documents defer to (03 §5.3 Dynasty start, 03 §5.4/SIM-T19 spread hooks, 03 §6.3 Cohesion injections, 04 §5.1 Combine rate, 07 POL-T08b consolidation, `upgrades/media.md` Backlash binding).
+
+**Trigger:** archetype committed at Org Creation; every registry write below lands on Day 0, before the first tick, as one batch with `source: "archetype:<name>"`, `expiresOnDay: PERMANENT`, default REFRESH stacking — archetypes never bypass the 03 §3 stack, exactly like mutators. **Effect:** per META-T15. **UI surface:** S-02 archetype card hover lists each rider verbatim; the global writes itemize on Org sheet → Overview and in the Reach/Grip/Heat hover breakdowns (03 §3.3 UI contract). **Interactions:** modifier stack (03 §3); Cohesion (03 §6.3); spread overrides (SIM-T19); elections (POL-T08b); IP credit pipeline (04 §1.1); Doctrine pricing (04 §5, TM-T01 multiplicative rule); each META-T10 variant victory is tuned against its own archetype's riders.
+
+TUNING: **META-T15 — Archetype rider matrix (day-0 writes and overrides, all seven, exact)**
+
+| Archetype | Day-0 registry writes (key · op · value · scope) | Non-modifier overrides |
+|---|---|---|
+| The Syndicate | `windfall.ip.mult` MULT ×1.20 global (the 03 §3.3 / 04 §1.1 committed value); `doctrine.cost.mult:economy` MULT ×0.90 global (the "+Economy synergy") | — |
+| The Combine | `doctrine.cost.mult:technology` MULT ×0.80 global (the rate 04 §5.1 defers here); `exposure.gain.mult` MULT ×1.15 global, applied only to Exposure gains whose source is an Operation (`op:*` — failed ops and op-attributed riders, 03 §6.1) | — |
+| The Directorate | `operative.cap.add` ADD +2 global (rides the hard max 10, 03 §7.1); `op.success.add` ADD +10 scope `opType:Election Levers`; `election.swing.add` ADD +3 global (consolidates POL-T08b; that table stays authoritative for the swing stack) | — |
+| The Order | `ip.gain.mult` MULT ×0.85 global (every IP credit, 04 §1.1 — the "slow IP"); `exposure.gain.mult` MULT ×0.90 global AND `heat.add` ADD −5 global (the "low Exposure", 03 §6.1/§6.4); `doctrine.cost.mult:culture` MULT ×0.85 global (stacks multiplicatively with MEK-BONUS ×0.80 under the TM-T01 ≥50%-of-nominal clamp); `inf.growth.mult` MULT ×1.25 scope `region:10` (Meknara — the 02 §4.10 synergy) | — |
+| The Collective | `coh.eq.add` ADD −10 global AND `coh.daily.add` ADD −0.05 global (the 03 §6.3 injection; untended equilibrium ≈ 43.75, so SIGNAL_SATURATION's Cohesion ≥ 40.000 floor stays live; stacks with Mythic's −0.10) | Spread override SIM-T19: propagates by Development tier; routes, W, and chokepoint gates ignored |
+| The Dynasty | — (its one write is recomputed, right) | Start region initializes at **Influence 30.000 (Entrenched)** instead of the standard 10.000 Foothold (03 §5.3 override); **size decay:** one `coh.eq.add` modifier, value `−1 × floor(max(0, countEntrenchedPlus − 6) / 3)`, recomputed daily at step 8b (REFRESH, same source) — the ledger of names grows heavier than the names on it |
+| The Chorus | — | Spread override SIM-T19: standard graph, W_land = W_sea = W_air = 0.80, receiver K_pop = clamp(Population/120, 0.3, 1.6); **Backlash binding:** `BACKLASH:Media` effects apply at ×0, `BACKLASH:Culture` at ×2 (tag system owned by `upgrades/media.md`; the multipliers are fixed here) |
+
+> New Canon: The META-T15 rider matrix — Syndicate Economy tree ×0.90; Combine Technology ×0.80 and op-scoped Exposure ×1.15; Directorate +2 cap / +10 Levers / +3 swing (POL-T08b consolidated); Order IP ×0.85, Exposure ×0.90, Heat −5, Culture ×0.85, Meknara growth ×1.25; Collective `coh.eq.add −10` / `coh.daily.add −0.05`; Dynasty start Influence 30.000 and `coh.eq.add` −1 per 3 Entrenched+ regions beyond 6; Chorus Backlash ×0 Media / ×2 Culture. All writes route through the 03 §3 registry, PERMANENT, `source: "archetype:<name>"`.
+
 ### 6.2 Mutators ("Directives")
 
-**Trigger:** unlocked at the profile's **first victory**; chosen at Org Creation on a new "DIRECTIVES" chip row on S-02 (hidden until unlocked); **max 2 active**; immutable in-run. **Effect:** per META-T11, applied as day-0 modifiers with `source: "mutator:<id>"` through the 03 §3 stack — mutators never bypass the registry. **UI surface:** S-02 chips with exact-effect hovers; chips repeat on the save-slot label, HUD date chip, and S-13 page 1. **Interactions:** per row; class SOFT disables day-bounded seals (§1.1); Weekly Cipher fixes one mutator (§6.4); ACH-56/57.
+**Trigger:** unlocked at the profile's **first victory**; chosen at Org Creation on a new "DIRECTIVES" chip row on S-02 (hidden until unlocked); **max 2 active**; immutable in-run. **Effect:** per META-T11, applied as day-0 modifiers with `source: "mutator:<id>"` through the 03 §3 stack — mutators never bypass the registry. **UI surface:** S-02 chips with exact-effect hovers; chips repeat on the save-slot label, HUD date chip, and S-13 page 1. **Interactions:** per row; class SOFT disables day-bounded seals (§1.1); Weekly Cipher fixes one mutator (§6.3); ACH-56/57.
 
 TUNING: **META-T11 — Region mutators (8)**
 
@@ -571,7 +589,7 @@ TUNING: **META-T14 — FTUE gates**
 
 ## 8. Consolidation and handoffs
 
-- **Numeric authority here:** META-T01 (achievement tiers), META-T02 (achievement catalog), META-T03 (statistics retention), META-T04 (highlight families), META-T05 (report constants), META-T06 (difficulty master matrix — consolidation; SIM-T23/ECO-T13/RES-T13/RSEV-T03/UI-T12 stay authoritative), META-T07 (assists), META-T08 (save constants), META-T09 (recovery ladder), META-T10 (variant victories), META-T11 (mutators), META-T12 (Weekly Cipher), META-T13 (Legacy Ledger), META-T14 (FTUE gates) — consolidate into `16-balancing.md`.
+- **Numeric authority here:** META-T01 (achievement tiers), META-T02 (achievement catalog), META-T03 (statistics retention), META-T04 (highlight families), META-T05 (report constants), META-T06 (difficulty master matrix — consolidation; SIM-T23/ECO-T13/RES-T13/RSEV-T03/UI-T12 stay authoritative), META-T07 (assists), META-T08 (save constants), META-T09 (recovery ladder), META-T10 (variant victories), META-T11 (mutators), META-T12 (Weekly Cipher), META-T13 (Legacy Ledger), META-T14 (FTUE gates), META-T15 (archetype rider matrix — fills the "archetype discounts (13-meta)" stub in 16 §13 and joins the 16 §18 grid family) — consolidate into `16-balancing.md`.
 - **To `15-architecture.md`:** the §5.2 envelope and full field schema; migration chain; `veil.*` key map; checksum spec; the step-12f variant-victory check and step-13 evaluation bus.
 - **To `11-ui-components-animation.md`:** MANDATE progress row, DIRECTIVES chips, highlight card component, Tenure Chart overlays, Ledger footer drawer, unlock stamp animations.
 - **To `14-tutorial.md`:** nothing in §7 gates tutorial beats; The Secretary may reference the objectives tray and first Windfall freely on run one.
@@ -590,3 +608,4 @@ TUNING: **META-T14 — FTUE gates**
 9. Weekly Cipher formulas, scoring, temporary access, sole wall-clock read.
 10. Legacy Ledger catalog, never-power rule, S-10 footer host.
 11. META-T14 FTUE gates.
+12. The META-T15 archetype rider matrix — exact day-0 registry writes and non-modifier overrides for all seven archetypes (Combine Technology ×0.80, Order IP ×0.85 / Exposure ×0.90, Dynasty Influence 30.000 start and size-scaled `coh.eq.add`, Collective fragile-Cohesion values, Directorate POL-T08b consolidation, Chorus Backlash ×0/×2).

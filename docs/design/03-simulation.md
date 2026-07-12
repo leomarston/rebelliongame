@@ -10,7 +10,7 @@ The organization does not conquer Orbis. It updates twenty-four rows of numbers 
 
 ## 0. Conventions used in this document
 
-- All 0–100 stats are written in **points** (e.g., Influence 76.284) and stored in **milli-points** (see §2.1).
+- All 0–100 stats are written in **points** (e.g., Influence 76.323) and stored in **milli-points** (see §2.1).
 - `clamp(x, a, b)` = `min(b, max(a, x))`.
 - `q(x)` = quantize to milli-points: `round(x × 1000) / 1000`, round-half-up (JavaScript `Math.round` on the milli value).
 - "Day" = one simulation tick (canon §6). "Dawn state" = the state after the previous day's tick completed.
@@ -54,7 +54,7 @@ function dailyTick(w):                                # w = world state
      invalidate modifier caches (per key × scope sums/products)
 
   3  SCHEDULED RESOLUTIONS (due today, in schedule-id order)
-     a. pending Exposure spikes (e.g., burned-asset spike; §7.4)
+     a. pending Exposure spikes (e.g., burned-asset spike; §7.4 — a spike targeted by an in-flight Extraction is suspended and resolves with that op in step 4)
      b. scheduled events firing today (delivered by 08 catalog; choices pause at 1×? no — popup queues, sim continues)
      c. election-day resolutions (07 computes result; result writes modifiers via §8 API, `elections` stream)
 
@@ -120,7 +120,7 @@ function dailyTick(w):                                # w = world state
 
 ### 2.1 Fixed-point discipline
 
-- Every continuous stat (region stats, Exposure, Cohesion, WSI, Groundwork, Heat/Reach/Grip, escalation clocks) is **stored as int32 milli-points** (Influence 76.284 → `76284`). IP is a plain integer (canon 0–9999).
+- Every continuous stat (region stats, Exposure, Cohesion, WSI, Groundwork, Heat/Reach/Grip, escalation clocks) is **stored as int32 milli-points** (Influence 76.323 → `76323`). IP is a plain integer (canon 0–9999).
 - Formulas compute in float64, then the **written value** is quantized: `store = Math.round(x_points × 1000)`. Intermediates are never quantized; only persisted state is.
 - Rationale: identical saves produce identical bytes; float drift cannot accumulate because state re-enters each formula already quantized.
 
@@ -167,12 +167,12 @@ TUNING: **SIM-T03 — RNG streams**
 | Stream name | Consumed by | Draw sites (exhaustive) |
 |---|---|---|
 | `events` | 08 events + Cohesion leak | daily event cadence roll (§8.3), event pick, choice sub-rolls, leak roll (§6.3) |
-| `elections` | 07 politics | election date generation at init, election-day outcome rolls |
+| `elections` | 07 politics | election-day resolution draws in POL-T11 order (annulment, shock, detection, policy, leader, succession) + weekly snap-election checks/date jitter — no init-time date draw; election dates are deterministic from the atlas calendar (07 §0; 16 R-06) |
 | `resistance` | §4.2.3 + 06 | weekly spawn rolls (24, fixed order), spread rolls, action rolls |
 | `news` | 09 feed | headline template/variant picks only (never affects state) |
 | `operations` | §7 | one draw per op resolution, in launch order |
 | `spawns` | §9 | daily Windfall roll (+1 placement draw on success) |
-| `worldgen` | init only | start-state jitter, emblem defaults, first-election offsets handoff |
+| `worldgen` | init only | start-state jitter, emblem defaults |
 
 > New Canon: Three streams beyond canon's four: `operations`, `spawns`, `worldgen`. Stream seeds derive as `(fnv1a32(name) XOR runSeed) >>> 0`.
 
@@ -237,7 +237,7 @@ Region scope inherits continent and global scope (all three pools merge before r
 
 | Key | Unit | Consumed in | Typical sources |
 |---|---|---|---|
-| `inf.growth.add` | pts/day | §4.1 | Infiltrate op, Media doctrine |
+| `inf.growth.add` | pts/day | §4.1 (summed after the MULT stage — exempt from `inf.growth.mult`, see §4.1) | Infiltrate op, Media doctrine |
 | `inf.growth.mult` | × | §4.1 | Doctrines, elections, events |
 | `inf.erosion.mult` | × | §4.1 | Security doctrine, events |
 | `spread.in.mult` / `spread.out.mult` | × | §5.2 | events (border closures), Diplomacy doctrine |
@@ -291,6 +291,8 @@ erosion  = [0.004 × Resistance + 0.05·(Stability<20) + 0.10·(Stability<10)]
 
 Influence' = q(clamp(Influence + growth + spreadIn − erosion, 0, 100))
 ```
+
+> New Canon: In the growth formula, `inf.growth.add` is **exempt** from `inf.growth.mult` — the additive term is summed after the multiplicative stage, exactly as written, overriding §3.2's default ADD-before-MULT order for this formula only. An Infiltrate's +0.25/day is +0.25/day under any mult stack (`04` ECO-T17 prices operations on this basis).
 
 TUNING: **SIM-T04 — Influence growth**
 
@@ -532,7 +534,9 @@ TUNING: **SIM-T18 — Route weights, tier matching, chokepoint gates**
 
 Chokepoint hosts are the regions named in the tag: Maylaru (Maylaru Straits), Qassara (Qassara Canal), Kestrel Isles (Kestrel Air Hub). The gate applies only to edges the atlas tags with that chokepoint.
 
-> New Canon: Route weights land 1.00 / sea 0.55 / air 0.40; Development-tier matching factor `max(0.4, 1 − 0.15×|ΔD|)`; chokepoint gate table above; only Entrenched+ (Influence ≥ 25) regions exert spread pressure.
+Per 16 R-02, the four host-state rows above are a **fallback for untagged future chokepoints only**: the three named gates are governed by the atlas's per-gate state tables (ATLAS-GATE-MAYLARU / -QASSARA / -KESTREL, `02` §6.3), which every event (Straits Closure, Canal Blockage, Tower Hold) and regional bonus references.
+
+> New Canon: Route weights land 1.00 / sea 0.55 / air 0.40; Development-tier matching factor `max(0.4, 1 − 0.15×|ΔD|)`; chokepoint gate table above (fallback for untagged future chokepoints — the three named gates use the ATLAS-GATE tables, 16 R-02); only Entrenched+ (Influence ≥ 25) regions exert spread pressure.
 
 ### 5.2 Influence pressure
 
@@ -588,9 +592,9 @@ TUNING: **SIM-T19 — Archetype spread overrides**
 
 ### 5.5 Org Operating Tier
 
-`OrgTier = round( Σ_{r: I_r ≥ 25} DevTier_r × I_r / Σ I_r )`, recomputed at the monthly gate (step 10d); initialized to the start region's tier. Feeds K_D in §4.1.
+`OrgTier = round( Σ_{r: I_r ≥ 25} DevTier_r × I_r / Σ_{r: I_r ≥ 25} I_r )`, recomputed at the monthly gate (step 10d); initialized to the start region's tier. **Guard:** if no region has Influence ≥ 25 at the gate (the normal case until roughly Day 100–130), OrgTier retains its previous value — the ratio is never evaluated over an empty set. Feeds K_D in §4.1.
 
-> New Canon: Org Operating Tier — Influence-weighted mean Development tier over Entrenched+ regions, monthly, initial value = start region's tier.
+> New Canon: Org Operating Tier — Influence-weighted mean Development tier over Entrenched+ regions, monthly, initial value = start region's tier; retains its previous value at any monthly gate where no region is Entrenched+.
 
 - **UI surface:** Org sheet → Overview ("Operating Tier: 3 — your tradecraft is tuned to industrial societies").
 - **Interactions:** creates a soft specialization: a Tier-3 network grows slower in Norvela (T5) and Awran (T1); Research doctrine nodes widen K_D's floor; events shifting `dev.tier.add` can un-tune a region.
@@ -622,6 +626,8 @@ dExp = gross − reductions
 if dExp < −0.5: dExp = −0.5                              # canon: net decline cap
 Exposure' = q(clamp(Exposure + dExp, 0, 100))
 ```
+
+One-time reductions vs. the floor: a lump Exposure cut larger than 0.5 cannot clear the −0.5/day net-decline floor in one day — the excess evaporates. Payloads that intend to deliver full value therefore **smear** the cut as `exposure.daily.add` over several days: Disinformation's −2.0 lands as `exposure.daily.add −0.5`, global, 4 days (SIM-T22); 08's EVT-RS-23 relief uses the same form.
 
 Phase machinery (all in step 8d):
 
@@ -743,16 +749,20 @@ TUNING: **SIM-T17 — Reach / Grip / Heat**
 ### 7.1 The Operative pool
 
 - Start **2**, cap = `2 + Σ operative.cap.add`, hard max **10** (canon §3.3/§6). Each active op occupies exactly 1 Operative for its whole duration. Defections (§6.3) disable a slot for 30 days.
-- **UI surface:** Org sheet → Operations tab: slot tokens (occupied/free/disabled), per-op progress rings.
+- **Disable conflict rule:** defections and event-driven Operative disables **never interrupt an in-flight Operation**. A disable claims the lowest-index free slot; if none is free, it queues (FIFO — a second disable queues behind the first) and claims the next Operative released, its disable clock (30 days for a defection; the event's stated duration otherwise) starting **at claim**. A queued disable outranks any new launch for the next freed slot, so effective capacity for new launches drops immediately.
+- **UI surface:** Org sheet → Operations tab: slot tokens (occupied/free/disabled), per-op progress rings; a queued disable renders as a hatched "pending" token on the slot row, source and clock in its tooltip.
 - **Interactions:** Doctrines (+1 per relevant tier), Directorate archetype (+2), Cohesion defections (−1 temp); slot scarcity is the op-economy governor alongside IP costs (04).
+
+> New Canon: Operative disables never interrupt in-flight Operations — lowest-index free slot, else a FIFO queue claiming the next released Operative, the disable clock starting at claim.
 
 ### 7.2 Lifecycle
 
 1. **Launch** (player, from Region panel or Operations tab): requires a free Operative, target validity (SIM-T20), and the IP cost (amount owned by 04, scaled by `op.cost.mult`). Duration = `round(baseDuration × Π op.duration.mult)`, min 3 days.
 2. **Progress**: +1/day in step 4. Ops are not cancellable after day 1 (aborting before then refunds 50% IP, releases the Operative).
 3. **Resolution** on completion day: success chance **computed at completion** from live region stats (the world moved while you worked), one draw `u` on `operations` stream.
+4. **Target invalidation at resolution:** validity (SIM-T20) is fixed at launch, but the world can delete a target mid-flight. If an op's specific target ceases to exist before completion — its election is suspended, cancelled, or flagged Levers-proof (07); its Notable is removed by topple, turnover, or succession (06/07); its resistance network dissolves to R = 0; its pending spike is cleared by another source — the op **auto-aborts on the day of invalidation**: 50% IP refund, Operative released, no Exposure, one news line. Payloads of an op that already resolved are never clawed back, with one exception: an unconsumed `election.swing.add` expires the day its election is suspended (news line, no refund — the lever was pulled, the door moved). SIM-T20's target-validity column defines each op's "specific target"; 07 §2.3 owns the election-side triggers.
 
-> New Canon: Success chance is evaluated at completion day, not at launch.
+> New Canon: Success chance is evaluated at completion day, not at launch. In-flight ops auto-abort with a 50% IP refund when their specific target ceases to exist before completion; a resolved Election Levers' unconsumed swing expires at the suspension announcement.
 
 ### 7.3 Success math
 
@@ -803,12 +813,14 @@ TUNING: **SIM-T22 — Operation effect payloads**
 | Election Levers | `election.swing.add +12` for that election (07 consumes) | hostile swing −6; PC −3.000 |
 | Financial Injection | `econ.monthly.add +3` region, 90d (3 monthly ticks); `stab.daily.add +0.15` region, 60d | IP spent, no effect |
 | Leverage Dossier | target Notable neutralized (06/07 removes their modifier); `res.growth.mult ×0.7` region 90d (leader) OR `intel.daily.add −0.30` region 90d (spymaster/journalist) | `res.growth.add +0.05` region 30d; news |
-| Disinformation | Exposure −2.0 one-time; `exposure.region.mult ×0.3` region, 45d; if global target during Reckoning: `exposure.passive.mult ×0` 10d instead of region effect | none extra (the +5 is the story) |
+| Disinformation | Exposure −2.0 delivered as `exposure.daily.add −0.5`, global, 4d (smeared so the −0.5/day floor cannot clip it, §6.1); `exposure.region.mult ×0.3` region, 45d; if global target during Reckoning: `exposure.passive.mult ×0` 10d instead of region effect | none extra (the +5 is the story) |
 | Extraction | pending spike cancelled; Cohesion +3.000 | the pending spike (+6.0) fires today; the +8 failure total is `spike 6 + evidence 2` |
 
-Burned-asset spikes: certain 08 events and botches create `pendingSpike {amount: +6.0, dueDay: day + 5}`; Extraction targets it; unhandled spikes fire in step 3a.
+Burned-asset spikes: certain 08 events and botches create `pendingSpike {amount: +6.0, dueDay: day + 5}`; Extraction targets it; unhandled spikes fire in step 3a. A pending spike targeted by an in-flight Extraction is **suspended**: it does not fire in step 3a on its dueDay; when the Extraction resolves in step 4 it is cancelled (success) or fires that same tick (failure — the "+8 = spike 6 + evidence 2" arithmetic above). A base-duration (5-day) Extraction launched the day its spike is created therefore still wins the race.
 
-- **UI surface:** Operations tab (launch, slots, progress rings, projected P with breakdown); resolution popup (stamped OUTCOME seal); failures push a ticker headline.
+> New Canon: A pending spike targeted by an in-flight Extraction is suspended past its dueDay and resolves with that op — cancelled on success, fired on failure. One-time Exposure reductions are always delivered in smear form (`exposure.daily.add −0.5 × N days`; Disinformation's −2.0 = 4 days).
+
+- **UI surface:** Operations tab (launch, slots, progress rings, projected P with breakdown); resolution popup (stamped OUTCOME seal); failures push a ticker headline; a pending burned-asset spike surfaces as a crimson chip on the World sheet → Reckoning tab source area ("Burned asset — +6.0 Exposure in N days", deep-linking to the region's Extraction launcher) and as a countdown line on the Extraction row of the ops launcher (component recipes: 10/11).
 - **Interactions:** success math reads three region stats; payloads write through the modifier stack (§3); failures feed Exposure (§6.1) and Flashpoints (§9.2); active op count feeds Heat (§6.4) and Cohesion (§6.3); Doctrines modify every column via `op.*` keys.
 
 ---
@@ -821,15 +833,15 @@ Purchasing a Doctrine node (Doctrines tab; costs per canon §6 tiers, node lists
 
 ### 8.2 Elections (hook; 07 owns cycles and factions)
 
-- At world init, `elections` stream draws each region's first election day: `day = 60 + floor(u × 660)`; default cycle length **720 days** thereafter (07 may override per region).
-- Election-day resolution (step 3c) computes outcome (07 math) reading `election.swing.add` and writes result modifiers with `source = election:<region>:<day>`, duration = one cycle.
+- Election dates are **deterministic** — there is no init-time date draw (16 R-06): each region's first election day and cadence come from the atlas calendar (`02` §5; Tirvala Day 60 … Corvado Day 640). The `elections` stream is reserved for the POL-T11 draw sites: annulment, shock, detection, policy, leader, succession, and the weekly snap-election checks/date jitter.
+- Election-day resolution (step 3c) computes outcome (07 math) reading `election.swing.add` and writes result modifiers with `source = election:<region>:<day>`, duration = one cycle (the region's atlas cadence).
 
-TUNING: **SIM-T27 — Election hook defaults (07 may refine; these are the simulation defaults)**
+TUNING: **SIM-T27 — Election hook fallbacks (live values come from the atlas calendar and 07; see 16 R-06/R-07)**
 
 | Constant | Value |
 |---|---|
-| Default cycle | 720 days |
-| First election window | day 60–719 (uniform draw at init) |
+| Default cycle | 720 days — fallback for hypothetical content only; per-region atlas cadences govern (16 R-07) |
+| First election day | deterministic per-region atlas calendar — no init draw (16 R-06) |
 | Friendly result payload | `inf.growth.mult ×1.15` + `intel.daily.add −0.10`, region, 720d |
 | Hostile result payload | `intel.daily.add +0.20` + `res.decay.add −0.02`, region, 720d |
 | Election Levers swing | +12 pts (SIM-T22) |
@@ -859,8 +871,8 @@ IP amounts per Windfall are owned by `04-influence-economy.md`; this section own
 ### 9.1 Windfall timing
 
 - **Milestone spawns** (immediate, event-driven, no RNG): first Foothold on each continent; each region promotion to Dominated or to Controlled; election won via Election Levers; Flashpoint resolved before escalation; crisis event managed (08 flags which).
-- **Timed spawns** (step 11b, `spawns` stream): if `activeWindfalls < cap`: one draw, `P = 0.10 + 0.02 × count(Dominated+ regions)`, capped 0.40. On success, one placement draw: weighted pick over regions with Influence ≥ 25, weight = Influence.
-- Lifetime 20 days, fade pulse over the last 3. Cap: 3 concurrent, + `windfall.cap.add`.
+- **Timed spawns** (step 11b, `spawns` stream): if `activeWindfalls < cap`: one draw, `P = 0.10 + 0.02 × count(Dominated+ regions)`, capped 0.40. On success, one placement draw: weighted pick over regions with Influence ≥ 25, weight = Influence. If no region is Entrenched+ (the normal case before ~Day 110), placement falls back to an Influence-weighted pick over all regions with Influence ≥ 1 — the start region seeds at 10.000, so the candidate set is effectively never empty (if it somehow is, the success is discarded). The placement draw is consumed either way.
+- Lifetime 20 days, with two distinct end-of-life signals: value decays over the final 5 days (04 ECO-T04), rendered as the depleting decay arc (11 FX-T05); the expiry fade pulse runs over the last 3 days only. Cap: 3 concurrent, + `windfall.cap.add`.
 
 TUNING: **SIM-T24 — Windfall timing**
 
@@ -868,8 +880,8 @@ TUNING: **SIM-T24 — Windfall timing**
 |---|---|
 | Timed spawn P | 0.10 + 0.02 × Dominated+ count, cap 0.40 |
 | Concurrent cap | 3 (+`windfall.cap.add`) |
-| Lifetime | 20 days |
-| Placement | Influence-weighted pick over I ≥ 25 regions, 1 draw |
+| Lifetime | 20 days (value decay over the final 5 per ECO-T04/FX-T05; expiry fade pulse over the last 3) |
+| Placement | Influence-weighted pick over I ≥ 25 regions, 1 draw; fallback when none is Entrenched+: all I ≥ 1 regions (discard on empty set) |
 
 ### 9.2 Flashpoint timing
 
@@ -893,7 +905,7 @@ TUNING: **SIM-T25 — Flashpoint escalation (b: clocks by difficulty)**
 | Escalation clock | 15 d | 10 d | 8 d | 7 d |
 | Max escalations | 3 | 3 | 3 | 3 |
 
-> New Canon: Windfall timed-spawn math, 3-slot base cap, 20-day lifetime; Flashpoint escalation clocks 15/10/8/7 by difficulty with 3 re-arms and the per-source escalation table.
+> New Canon: Windfall timed-spawn math, 3-slot base cap, 20-day lifetime (value decay over the final 5 days per ECO-T04, expiry fade pulse over the last 3), placement fallback to Influence ≥ 1 regions when no region is Entrenched+; Flashpoint escalation clocks 15/10/8/7 by difficulty with 3 re-arms and the per-source escalation table.
 
 - **UI surface:** canon §3.7 — gold bubbles / red pulses on the map, pulsing (the only pulsing elements per canon §5.6); tapping a Flashpoint opens the event or Region panel; the escalation clock shows on hover.
 - **Interactions:** Windfalls close the IP loop with Doctrines (04); Flashpoints bind Resistance, events, Exposure, and Stability into one attention economy — ignoring the map costs you in four systems at once.
@@ -941,7 +953,7 @@ Dawn state *(assumed)*: start region **Solmara** (index 3): Influence 11.500, Re
 | 8b Aggregates | Reach 30 (K_reach 1.0); Grip 30 (K_grip 1.0); Heat = 10 + 2×1 + 0.15×0 + 0 + 1 = **13** | heatGain 0.052 |
 | 8c Exposure | drip: 6 qualifying wealthy regions *(illustrative: Arlenne, Norvela, Kestrel Isles, Qassara, Okaru, Australis)*, all I = 0 → 6 × 0.006 × 0.5 = 0.018; gross = (0.052+0.018) × 1.0 × 1.0 = 0.070; reductions 0 | Exposure' = **0.630** |
 | 8d Phases | 0.630 < 40 → Quiet Phase | — |
-| 9 Weekly | resistance spawn pass: 24 draws in index order; e.g., Ostrenia (S 38 *(illustrative)*): P = 0.02+0.06 = 0.08, u = 0.6641 → miss; all 24 miss. Spread pass: no region R ≥ 40 → 0 draws. Elections: earliest is Tirvala Day 71 (57 days out > 30) → not surfaced | — |
+| 9 Weekly | resistance spawn pass: 24 draws in index order; e.g., Ostrenia (S 38 *(illustrative)*): P = 0.02+0.06 = 0.08, u = 0.6641 → miss; all 24 miss. Spread pass: no region R ≥ 40 → 0 draws. Elections: earliest is Tirvala Day 60 (atlas calendar; 46 days out > 30) → not surfaced | — |
 | 11 Spawns | no Flashpoints; Windfall roll: active 1 < 3, P = 0.10 + 0.02×0 = 0.10, u = 0.4310 | no spawn |
 | 12 Checks | Exposure 0.63; collapse count 0; day ≤ 30 skips Eradication; 1/24 regions ≥ 60? no; mandate share 0% → streak 0 | — |
 | 13 Emit | 0 headlines queued; graph samples appended | — |
@@ -950,7 +962,7 @@ Net read: fourteen days in, the organization is one quiet province and a promise
 
 ### 11.2 Late game — Day 812 (2 Avel 2043), Reckoning, weekly gate day
 
-Dawn state *(assumed)*: Exposure 84.200 (`meridianFormed`, `aletheiaFormed` both true), Cohesion 61.000, IP 214, 5 active ops (one resolves today), 17 regions Entrenched+ (I ≥ 25), 9 Dominated+. Doctrines aggregate to: `inf.growth.mult ×1.45` (global product), `reach.add +32` (Reach 62), `grip.add +28` (Grip 58), `heat.add −8`, `res.decay.add +0.05` (global), `exposure.daily.add −0.15`, `exposure.passive.mult ×0.5`, `coh.eq.add +12`, `windfall.cap.add +1`, `op.success.add +6` scope `opType:Counter-Sweep`. Focus region **Chandara** (13): I 76.000, R 28.000 (Contested; Cell tier), S 51.000, PC 44.000, A 55.000, E 62, F 58, DevTier 3, OrgTier 3, neighbor mean Influence 64. Edges *(illustrative)*: land from I = 68 (ΔD 0), land from I = 71 (ΔD 1), sea from Maylaru I = 82 via **Maylaru Straits**, host Maylaru is Dominated (gate ×1.25). Velgrad: Counter-Sweep resolving today; Velgrad I 41.000, A 72.000, R 63.000 (Front).
+Dawn state *(assumed)*: Exposure 84.200 (`meridianFormed`, `aletheiaFormed` both true), Cohesion 61.000, IP 214, 5 active ops (one resolves today), 17 regions Entrenched+ (I ≥ 25), 9 Dominated+. Doctrines aggregate to: `inf.growth.mult ×1.45` (global product), `reach.add +32` (Reach 62), `grip.add +28` (Grip 58), `heat.add −8`, `res.decay.add +0.05` (global), `exposure.daily.add −0.05` (ECN-A4 Mirror Banks — the catalog's sole writer of this key), `exposure.passive.mult ×0.5`, `coh.eq.add +12`, `windfall.cap.add +1`, `op.success.add +6` scope `opType:Counter-Sweep`. Focus region **Chandara** (13): I 76.000, R 28.000 (Contested; Cell tier), S 51.000, PC 44.000, A 55.000, E 62, F 58, DevTier 3, OrgTier 3, neighbor mean Influence 64. Edges *(illustrative)*: land from I = 68 (ΔD 0), land from I = 71 (ΔD 1), sea from Maylaru I = 82 via **Maylaru Straits**, gate in state B — Warden (ATLAS-GATE-MAYLARU, per 16 R-02: Influence ×2.0). Velgrad: Counter-Sweep resolving today; Velgrad I 41.000, A 72.000, R 63.000 (Front).
 
 | Step | Computation | Result |
 |---|---|---|
@@ -958,24 +970,24 @@ Dawn state *(assumed)*: Exposure 84.200 (`meridianFormed`, `aletheiaFormed` both
 | 3 Scheduled | no spikes; event roll: P = (0.06+0.02×2) × K_chaos 1.08 = 0.108, u = 0.5522 | no event |
 | 4 Ops | **Counter-Sweep (Velgrad)** completes: P = 65 + 0.10×41 − 0.10×72 + 0.05×63 + 6 = **71.05**; u = 0.2211 → 22.11: ≥ 10.66 (no crit), < 71.05 → **SUCCESS**. R_Velgrad = max(0, 0.75×63 − 5) = **42.250** → drops below 55 → Front dissolves to **Movement** (hysteresis); hidden cells revealed to 06; Operative released (4 ops remain active) | Velgrad R 42.250 |
 | 5 Snapshot | includes Velgrad's new 42.250 | — |
-| 6 Spread | Chandara pressure = 0.68×1.00×1.00 + 0.71×1.00×0.85 + 0.82×0.55×1.25×1.00 = 0.680+0.6035+0.56375 = **1.84725** | — |
-| 7a Influence (Chandara) | b 0.180 (Dominated); K_F = 1.064; K_D 1.0; K_N = 1+0.003×64 = 1.192; K_A = 1/(1.66) = 0.60241; K_P = 1.2−0.264 = 0.936; K_R = 1−0.168 = 0.832; growth = 0.180×1.064×1.192×0.60241×0.936×0.832×**1.45** = 0.15529; K_reach = 62/30 = 2.06667; spreadIn = 0.10×1.84725×2.06667×0.60241×0.936 = 0.21526; K_grip = 1−28×0.008 = 0.776; erosion = 0.004×28×0.776 = 0.08691; dI = 0.15529+0.21526−0.08691 = 0.28364 | I' = q(76.28364) = **76.284** |
+| 6 Spread | Chandara pressure = 0.68×1.00×1.00 + 0.71×1.00×0.85 + 0.82×0.55×2.0×1.00 = 0.680+0.6035+0.902 = **2.18550** | — |
+| 7a Influence (Chandara) | b 0.180 (Dominated); K_F = 1.064; K_D 1.0; K_N = 1+0.003×64 = 1.192; K_A = 1/(1.66) = 0.60241; K_P = 1.2−0.264 = 0.936; K_R = 1−0.168 = 0.832; growth = 0.180×1.064×1.192×0.60241×0.936×0.832×**1.45** = 0.15529; K_reach = 62/30 = 2.06667; spreadIn = 0.10×2.18550×2.06667×0.60241×0.936 = 0.25468; K_grip = 1−28×0.008 = 0.776; erosion = 0.004×28×0.776 = 0.08691; dI = 0.15529+0.25468−0.08691 = 0.32306 | I' = q(76.32306) = **76.323** |
 | 7b Resistance (Chandara) | U_S = 0 (S 51 ≥ 35); U_occ = (26/50)×(6/50) = 0.0624; growth = 0.14×0.0624×1.15 = 0.01005; decay = 0.05 + 0.05 (doctrine) = 0.100; dR = −0.08995 | R' = **27.910** (stays Cell; 27.9 ≥ 15) |
 | 7c Stability | S_eq = 0.35×62+0.20×58+0.25×44+20−0.30×28 = 55.900; dS = 0.05×4.900 = 0.245 | S' = **51.245** |
 | 7d PC | P_eq = 0.45×51+0.25×62+0.10×58+10 = 54.250; raw dP = 0.05×10.250 = 0.5125 → **clamp +0.500 fires** | PC' = **44.500** |
 | 7e Intel | A_target = 26 + 0.25×76 + 10×2 = 65.000; dA = 0.04×10.000 = 0.400 | A' = **55.400** |
 | 8a Cohesion | C_eq = 55+12−10+5 = 62; dC = 0.04×1.000 − 0.02×**4** ops (live count after step 4's release) = 0.040−0.080 = −0.040; C ≥ 40 → no leak roll | C' = **60.960** |
 | 8b Aggregates | HeatBase = 10 + 2×4 + 0.15×17 + 5 = 25.550; Heat = 25.550 − 8 = **17.550**; heatGain = 0.0702 | — |
-| 8c Exposure | drip: 3 wealthy regions still un-Controlled, all I ≥ 25 → 3×0.006×1.5 = 0.027 (< cap 0.15); passive = 0.20×0.5 = 0.100 (84.2 ≥ 78); gross = (0.0702+0.027+0.100) × **1.25** × 1.0 = 0.24650; reductions = 0.150; dExp = 0.09650 (> −0.5 floor) | Exposure' = q(84.29650) = **84.297** |
+| 8c Exposure | drip: 3 wealthy regions still un-Controlled, all I ≥ 25 → 3×0.006×1.5 = 0.027 (< cap 0.15); passive = 0.20×0.5 = 0.100 (84.2 ≥ 78); gross = (0.0702+0.027+0.100) × **1.25** × 1.0 = 0.24650; reductions = 0.050; dExp = 0.19650 (> −0.5 floor) | Exposure' = q(84.39650) = **84.397** |
 | 8d Phases | ratchets already set; passive stays armed (≥ 78) | — |
 | 9 Weekly | spawn pass: draws for the 14 R = 0 regions → all miss this week; spread pass: Velgrad now Movement → P 0.35, u = 0.8102 → miss (2 other Movements also miss); 06 actions: 1 protest executed (owned by 06); defection: Cohesion 60.96 ≥ 25 → no roll | — |
 | 11 Spawns | Flashpoint in Velgrad (exposé, clock 4d) ticks to 3d; Windfall roll: active 2 < 4 (cap 3 + `windfall.cap.add +1`), P = 0.10+0.02×9 = **0.28**, u = 0.2640 → **spawn**; placement draw over 17 I≥25 regions lands on Tsingara | Windfall on Tsingara |
-| 12 Checks | Exposure 84.297 < 100; collapse count 2 < 12; 9 regions ≥ 60 (Silent Hegemony needs 24); controlled pop share 41% < 80% → mandate streak stays 0 | game continues |
+| 12 Checks | Exposure 84.397 < 100; collapse count 2 < 12; 9 regions ≥ 60 (Silent Hegemony needs 24); controlled pop share 41% < 80% → mandate streak stays 0 | game continues |
 | 13 Emit | headlines: Counter-Sweep success (Velgrad), Windfall sighting; Exposure meter blinks amber | — |
 
 Monthly sidebar (Day 810, two days earlier, for the gate not shown above) — Ostrenia, E 44.000, anchor 52, S 41.000, R 33.000: `dE = clamp(0.20×8, −2, 2) = +1.600 + 1.5×(−9/50) = −0.270 − 2.5×0.330 = −0.825 → +0.505` → E' = 44.505. Infrastructure: E in [40,60) → +0.2 → F' += 0.200. WSI recomputed to 55.1 → K_chaos = 1.049 → shown above rounded into the 1.08 event roll after two crisis-weight modifiers (08).
 
-Net read: at Exposure 84 the daily budget is arithmetic — 0.246 gross against 0.150 of suppression buys the Director roughly 160 more days unless another op botches. Commission Aletheia does not hurry; it compounds.
+Net read: at Exposure 84 the daily budget is arithmetic — 0.246 gross against 0.050 of standing suppression buys the Director roughly 80 more days unless a Disinformation rotation (SIM-T22's smeared −0.5 × 4 d) claws some back. Commission Aletheia does not hurry; it compounds.
 
 ---
 
@@ -1002,17 +1014,17 @@ SIM-T01 Clock & scheduler · SIM-T02 Numeric representation · SIM-T03 RNG strea
 2. Weekly gate `day mod 7 == 0`; monthly gate `day mod 30 == 0`.
 3. Int32 milli-point storage; round-half-up quantization on write; float64 intermediates.
 4. RNG streams `operations`, `spawns`, `worldgen` added to canon's four; stream seed = `fnv1a32(name) XOR runSeed`.
-5. Modifier stack: ADD → MULT → CLAMP; scope inheritance region ⊂ continent ⊂ global; REFRESH default stacking; the §3.3 key registry.
+5. Modifier stack: ADD → MULT → CLAMP; scope inheritance region ⊂ continent ⊂ global; REFRESH default stacking; the §3.3 key registry; `inf.growth.add` is exempt from `inf.growth.mult` (§4.1's written order is normative there).
 6. Resistance tier hysteresis: gain 20/40/60, lose 15/35/55.
 7. Groundwork hidden seeding meter (0–100) for Untouched regions; start region initializes at Influence 10.000.
-8. Route weights land 1.00 / sea 0.55 / air 0.40; tier-match factor `max(0.4, 1 − 0.15×|ΔD|)`; chokepoint gate table (SIM-T18); only Influence ≥ 25 regions exert pressure.
-9. Org Operating Tier (Influence-weighted mean Development tier, monthly; init = start region tier).
+8. Route weights land 1.00 / sea 0.55 / air 0.40; tier-match factor `max(0.4, 1 − 0.15×|ΔD|)`; chokepoint gate table (SIM-T18 — fallback for untagged future chokepoints; the three named gates use the ATLAS-GATE tables, 16 R-02); only Influence ≥ 25 regions exert pressure.
+9. Org Operating Tier (Influence-weighted mean Development tier over Entrenched+ regions, monthly; init = start region tier; holds its previous value at gates where no region is Entrenched+).
 10. Default `A_base = 8 + 6 × DevTier`; default Economy anchor = Day-1 Economy.
 11. Exposure: phase ratchets never disband; Reckoning passive hysteresis at 78; wealthy-press drip = Economy ≥ 60 ∧ DevTier ≥ 4 ∧ not Controlled, weights 0.5/1.0/1.5, cap 0.15/day.
 12. Reach/Grip/Heat numeric definitions (SIM-T17); Heat→Exposure 0.004 %/day/pt.
 13. Cohesion: Day-1 = 70, equilibrium 55, leak (<40) and defection (<25) mechanics.
-14. Operations: base success 80/65/50; durations SIM-T20; crit band 15% of P (×1.5 effects); botch band 25% of failure range (spawns exposé Flashpoint); failure Exposure exactly +2/+5/+8; success computed at completion day; Infiltrate seeds Influence 3.000 on Untouched targets.
-15. Windfall timed spawns (P = 0.10 + 0.02×Dominated+, cap 0.40; 3 slots base; 20-day lifetime); Flashpoint escalation clocks 15/10/8/7 with 3 re-arms and per-source effects (SIM-T25/§9.2).
+14. Operations: base success 80/65/50; durations SIM-T20; crit band 15% of P (×1.5 effects); botch band 25% of failure range (spawns exposé Flashpoint); failure Exposure exactly +2/+5/+8; success computed at completion day; Infiltrate seeds Influence 3.000 on Untouched targets. A targeted pending spike is suspended until its Extraction resolves (§7.4); Operative disables never interrupt in-flight ops (FIFO queue, clock at claim, §7.1); in-flight ops auto-abort with a 50% refund on target invalidation (§7.2); Disinformation's −2.0 lands as `exposure.daily.add −0.5` × 4 d.
+15. Windfall timed spawns (P = 0.10 + 0.02×Dominated+, cap 0.40; 3 slots base; 20-day lifetime — value decay final 5 d per ECO-T04, expiry pulse last 3; placement falls back to Influence ≥ 1 regions when none is Entrenched+); Flashpoint escalation clocks 15/10/8/7 with 3 re-arms and per-source effects (SIM-T25/§9.2).
 16. Event cadence `(0.06 + 0.02×phaseIndex) × K_chaos`; `K_chaos = clamp(1 + (60−WSI)×0.01, 1.0, 1.6)`.
-17. Election defaults: 720-day cycle, first election day 60–719, payload/lean table SIM-T27.
+17. Election hook fallbacks (SIM-T27): payload/lean table; live dates and cadences are deterministic from the atlas calendar — no init draw (16 R-06/R-07).
 18. Difficulty constants made exact in SIM-T23.

@@ -47,7 +47,7 @@ TUNING: **PE-T01 — Frequency classes**
 
 ### 1.5 Election hooks this file requires from `07-politics-elections.md`
 
-`07` must expose to 08: `nextElectionDay(region)`, `lastElectionDay(region)`, `lastMargin(region)` (percentage points), `incumbentAligned(region)` (true if the sitting bloc is one your operations backed), and a reschedule call `moveElection(region, ±days)`. Events EVT-PE-19/33/44/45/51/57 consume these.
+`07` must expose to 08: `nextElectionDay(region)`, `lastElectionDay(region)`, `lastMargin(region)` (percentage points), `incumbentAligned(region)` (true if the sitting bloc is one your operations backed), and a reschedule call `moveElection(region, ±days)`. Events EVT-PE-19/33/44/45/51/57 consume these. In return, 08 stocks the `topple` tag `07` §2.3 guard (a) and §7.3 consume: EVT-PE-33/44/56/57 (PE-T03).
 
 > New Canon: the five `07` hook signatures above.
 
@@ -67,11 +67,14 @@ Every entry is one table with these rows — **ID/Name**, **Category** (Economic
 - IP: integer credits/debits through the `04` §1.1 pipeline.
 - `spawn 1 timed Windfall (region)` — a bubble at the current phase's timed base value (ECO-T03); saturation and decay apply normally.
 - **Hidden:** a consequence not shown on the option card; it surfaces later as a news headline. Sub-roll chances draw on the `events` stream at resolution time.
+- Incumbent adjustment: `incumbent raw −5 (region, next Count)` — a POL-T05-style raw-score line against the region's sitting family, applied once at that region's next Count and then discarded; source `event:<id>`. It lands outside SwingTotal (`07` POL-T08b), so it never routes through the player's vessel and works even with no vessel seated.
 - Tag-doubling reminder: `oligarchic` and `resource-economy` regions double economy-category event swings (ATLAS-TAGS); numbers below are **pre-tag**.
+
+> New Canon: the event-sourced incumbent adjustment above — `07` §3.2 consumes it alongside its POL-T05 rows (used by EVT-PE-19 C and EVT-PE-33 B).
 
 ### 2.3 Choice popups and second beats
 
-**Trigger:** a choice event fires; or a resolved event scheduled a beat. **Effect:** exact rules below. **UI surface:** choice popups render option cards with visible costs and visible effects (Hidden lines never render); pending choices stack as dossier tabs at screen edge; beats arrive as ordinary popups marked with a "consequence" stamp. **Interactions:** the `03` scheduled-event queue (tick step 3b), Operatives (options that occupy one are disabled when the pool is empty), the `04` IP pipeline (unaffordable options render disabled).
+**Trigger:** a choice event fires; or a resolved event scheduled a beat. **Effect:** exact rules below. **UI surface:** choice popups render option cards with visible costs and visible effects (Hidden lines never render); pending choices stack as dossier tabs at screen edge; beats arrive as ordinary popups marked with a "consequence" stamp. A pending beat whose schedule was stated by a rendered line at certainty 1 (base effects or the chosen option's visible effects — e.g. EVT-PE-35b's Severance Vote, EVT-PE-36b's Land Charter Vote including Choice C's +135d delay) is **Docketed**: a chip in each target region's Z3 modifier list ("<beat name> — in N days", `10` S-07) plus a Morning Brief attention row when due soon (`14` §7, appended as priority (f)). Beats scheduled by Hidden lines or by sub-rolls have **no surface until they fire — by design**: the schedule itself is the concealed consequence, even when a printed chance (e.g. EVT-PE-02 C's 75%) told the player a roll was taken. **Interactions:** the `03` scheduled-event queue (tick step 3b), Operatives (options that occupy one are disabled when the pool is empty), the `04` IP pipeline (unaffordable options render disabled), the `10` S-07 Z3 list and `14` Morning Brief (Docketed chips).
 
 TUNING: **PE-T02 — Choice & beat rules**
 | Rule | Value |
@@ -82,8 +85,10 @@ TUNING: **PE-T02 — Choice & beat rules**
 | Sub-roll stream | `events` |
 | Beat delivery | scheduled queue; preempts cadence roll; +1 day slip on collision; ignores cooldowns, caps, lockout |
 | Beat cancellation | a beat whose stated condition is false on its due day silently cancels |
+| Docketed beats | schedule stated by a rendered line at certainty 1 → Z3 chip "<beat name> — in N days" + Morning Brief attention row (priority (f)) when due ≤ 15 days |
+| Hidden-roll beats | no UI surface until they fire (the schedule is the concealed consequence) |
 
-> New Canon: everything in PE-T02, including the rule that Option A of every choice event is free.
+> New Canon: everything in PE-T02, including the rule that Option A of every choice event is free, and the Docketed rule — visibly-scheduled beats chip each target region's Z3 modifier list and add a Morning Brief attention row (handoffs: `10` S-07 Z3, `14` §7 priority (f)); hidden-roll beats stay dark until they fire, by design.
 
 ### 2.4 Tag vocabulary
 
@@ -102,12 +107,13 @@ TUNING: **PE-T03 — Event tags used in this file**
 | `referendum` | new | votes on questions, incl. secession |
 | `purge` | new | internal state crackdowns |
 | `incident` | new | diplomatic/intelligence incidents |
+| `topple` | new | government-felling scandals and vacuums; arms `07` §2.3 snap guard (a) and drives `07` §7.3 mid-cycle leader replacement |
 | `crisis` | new | weight ×`K_chaos`; eligible for `crisisManaged` (ECO-T03) |
 | `expose` | existing (media.md) | Exposure-generating journalism |
 | `closure` | existing (diplomacy.md) | chokepoint/border closures |
 | `breakthrough` | existing (research.md) | discovery/tech-boom family |
 
-> New Canon: the eleven new tags above and their bindings.
+> New Canon: the twelve new tags above and their bindings. `topple` is carried by EVT-PE-33, EVT-PE-44, EVT-PE-56, and EVT-PE-57 — these are the events that arm `07` §2.3's snap guard (a) (Kestrel Isles snaps at 0.30 under that guard) and trigger `07` §7.3's mid-cycle leader replacement. Tags are static (above), so `topple` registers when the event fires, regardless of the choice taken.
 
 ---
 
@@ -147,7 +153,7 @@ TUNING: **PE-T03 — Event tags used in this file**
 | EVT-PE-30 | The Crude Winter | Econ | uncommon | global | info | − | crisis |
 | EVT-PE-31 | The Concordat Round | Pol | uncommon | global | choice | ± | summit |
 | EVT-PE-32 | The Continental Compact | Pol | common | continent | info | + | summit |
-| EVT-PE-33 | The Minister's Villa | Pol | common | region | choice | ± | scandal |
+| EVT-PE-33 | The Minister's Villa | Pol | common | region | choice | ± | scandal, topple |
 | EVT-PE-34 | The Listening Post Affair | Pol | uncommon | region pair | info | − | incident |
 | EVT-PE-35 | The Severance Question | Pol | rare | region | choice | − | referendum, crisis |
 | EVT-PE-36 | The Land Charter | Pol | uncommon | region (Zerimba) | choice | ± | referendum |
@@ -158,7 +164,7 @@ TUNING: **PE-T03 — Event tags used in this file**
 | EVT-PE-41 | The Thaw Line | Pol | common | region pair | info | + | summit |
 | EVT-PE-42 | Skyline Incursion | Pol | common | region (Ashkara) | info | − | incident |
 | EVT-PE-43 | Exchange on the Stara Bridge | Pol | uncommon | region (Tirvala) | choice | ± | incident |
-| EVT-PE-44 | The Contested Count | Pol | uncommon | region | choice | − | incident, crisis |
+| EVT-PE-44 | The Contested Count | Pol | uncommon | region | choice | − | incident, topple, crisis |
 | EVT-PE-45 | The Nineteen-Party Question | Pol | common | region (Chandara) | info | − | incident |
 | EVT-PE-46 | The Provenance Act | Pol | uncommon | region (Norvela) | info | − | scandal |
 | EVT-PE-47 | The Meknara Rescript | Pol | rare | continent (Khaldera) | choice | ± | summit |
@@ -170,8 +176,8 @@ TUNING: **PE-T03 — Event tags used in this file**
 | EVT-PE-53 | Expo Orbis | Pol | uncommon | region (Qassara) | info | + | summit |
 | EVT-PE-54 | The March of the Young | Pol | common | region | info | − | incident |
 | EVT-PE-55 | The Quiet Statute | Pol | uncommon | region | info | ± | purge |
-| EVT-PE-56 | The Bench Falls | Pol | uncommon | region | info | − | incident |
-| EVT-PE-57 | The Empty Chair | Pol | rare | region | choice | − | incident, crisis |
+| EVT-PE-56 | The Bench Falls | Pol | uncommon | region | info | − | incident, topple |
+| EVT-PE-57 | The Empty Chair | Pol | rare | region | choice | − | incident, topple, crisis |
 | EVT-PE-58 | The Quiet Census | Pol | common | global | info | + | summit |
 | EVT-PE-59 | The Crossing Compact | Pol | uncommon | region (Sonhara) | choice | ± | summit |
 | EVT-PE-60 | The Vantage Room | Pol | unique | global | choice | ± | summit, crisis |
@@ -439,7 +445,7 @@ TUNING: **PE-EVT-19**
 | Base effects (all branches) | Public Confidence −6, Stability −2 (one-time). |
 | Choice A (0 IP) | *Clip and file.* `pc.daily.add +0.10` (region, 60d — the story burns out); next Leverage Dossier in region: `op.success.add +10` (region, 180d — you kept the receipts). |
 | Choice B (20 IP) | *Own the successor.* Influence +8 (region). **Hidden:** 25% — Exposure +1.0 at +45d. |
-| Choice C (10 IP) | *Fan it.* Public Confidence −6 further, Resistance +4; `res.growth.add +0.03` (region, 60d); if an election is due within 180d: `election.swing.add +5` (region, anti-incumbent, next election). |
+| Choice C (10 IP) | *Fan it.* Public Confidence −6 further, Resistance +4; `res.growth.add +0.03` (region, 60d); if an election is due within 180d: incumbent raw −5 (region, next Count — §2.2 incumbent adjustment, source `event:EVT-PE-19`). |
 | Interactions | Elections (07), Operations (Leverage Dossier), Resistance, Public Confidence, ATLAS-TAGS doubling (`oligarchic`). |
 
 TUNING: **PE-EVT-20**
@@ -621,16 +627,16 @@ TUNING: **PE-EVT-33**
 | Field | Value |
 |---|---|
 | ID / Name | **EVT-PE-33 — The Minister's Villa** |
-| Category / Tags | Political — scandal / `scandal` |
+| Category / Tags | Political — scandal / `scandal`, `topple` |
 | Class / Scope / Popup | common / region / choice |
 | Trigger | Eligible: any region with an election due within 180d (`07` hook) AND Public Confidence ≥ 30. Weight ×1.5 in `press-freedom` regions. |
 | Headline | "MINISTER'S SEASIDE VILLA REGISTERED TO HIS DRIVER" |
 | Body | The interior minister's declared salary and his undeclared architecture disagree. The driver is unavailable for comment, being in Solmara. |
 | Base effects (all branches) | Public Confidence −5 (one-time). |
 | Choice A (0 IP) | *Clip and file.* Next Leverage Dossier in region: `op.success.add +10` (region, 180d). |
-| Choice B (10 IP) | *Amplify.* Public Confidence −5 further; `election.swing.add +6` (region, anti-incumbent, next election). **Hidden:** 20% — Exposure +1.0 at +30d. |
+| Choice B (10 IP) | *Amplify.* Public Confidence −5 further; incumbent raw −6 (region, next Count — §2.2 incumbent adjustment, source `event:EVT-PE-33`). **Hidden:** 20% — Exposure +1.0 at +30d. |
 | Choice C (15 IP) | *Shield him, own him.* Public Confidence +3 (story dies); Influence +6. **Hidden:** if any exposé fires in this region within 120d: extra Exposure +1.0 (the shield becomes the story). |
-| Interactions | Elections (07), Operations (Leverage Dossier), Exposure, Media Doctrine (`expose` weights affect the Hidden C clause). |
+| Interactions | Elections (07 — `topple` arms the §2.3 snap guard (a), 0.30 for Kestrel Isles, and the §7.3 leader replacement; B's incumbent adjustment lands at the next Count), Operations (Leverage Dossier), Exposure, Media Doctrine (`expose` weights affect the Hidden C clause). |
 
 TUNING: **PE-EVT-34**
 | Field | Value |
@@ -776,7 +782,7 @@ TUNING: **PE-EVT-44**
 | Field | Value |
 |---|---|
 | ID / Name | **EVT-PE-44 — The Contested Count** |
-| Category / Tags | Political — election dispute / `incident`, `crisis` |
+| Category / Tags | Political — election dispute / `incident`, `topple`, `crisis` |
 | Class / Scope / Popup | uncommon / region / choice |
 | Trigger | Eligible: any region whose election resolved within the last 15d with `lastMargin` < 5 pp (`07` hooks). Weight ×1.5 in `low-trust` regions. |
 | Headline | "BOTH CANDIDATES DECLARE VICTORY FROM THE SAME BALCONY" |
@@ -787,7 +793,7 @@ TUNING: **PE-EVT-44**
 | Choice C (20 IP) | *Force a re-run.* Schedule EVT-PE-44b at +45d. |
 | Second beat | **EVT-PE-44b — The Second Count** (+45d, branch C): a re-run election resolves per `07` with `election.swing.add +5` for your preferred bloc; Stability +3, Public Confidence +4 on resolution. |
 | Managed | Region Stability ≥ 50 within 60d of the base event → `crisisManaged`. |
-| Interactions | Elections (07 — margins, alignment, re-runs), Resistance/Flashpoints, Exposure. |
+| Interactions | Elections (07 — margins, alignment, re-runs; `topple` arms the §2.3 snap guard (a) and the §7.3 leader replacement), Resistance/Flashpoints, Exposure. |
 
 TUNING: **PE-EVT-45**
 | Field | Value |
@@ -933,19 +939,19 @@ TUNING: **PE-EVT-56**
 | Field | Value |
 |---|---|
 | ID / Name | **EVT-PE-56 — The Bench Falls** |
-| Category / Tags | Political — judicial capture / `incident` |
+| Category / Tags | Political — judicial capture / `incident`, `topple` |
 | Class / Scope / Popup | uncommon / region / info |
 | Trigger | Eligible: any `low-trust` region with Public Confidence ≤ 45. Cooldown per PE-T01. |
 | Headline | "HIGH COURT EXPANDED TO FIFTEEN; NINE ARE NEPHEWS" |
 | Body | The governing bloc packs the bench in one late-night sitting. The law reports will be shorter now. |
 | Effects | Public Confidence −7, Stability −3 (one-time); `inf.growth.mult ×1.1` (region, 180d — pliable courts). **Hidden:** 40% — Resistance +6 at +60d (the bar associations march). |
-| Interactions | Public Confidence, Resistance (delayed), Influence growth, elections (07 legitimacy context). |
+| Interactions | Public Confidence, Resistance (delayed), Influence growth, elections (07 — `topple` arms the §2.3 snap guard (a) and the §7.3 leader replacement). |
 
 TUNING: **PE-EVT-57**
 | Field | Value |
 |---|---|
 | ID / Name | **EVT-PE-57 — The Empty Chair** |
-| Category / Tags | Political — leadership vacuum / `incident`, `crisis` |
+| Category / Tags | Political — leadership vacuum / `incident`, `topple`, `crisis` |
 | Class / Scope / Popup | rare / region / choice |
 | Trigger | Eligible: any electoral region (excludes Velgrad, Qassara, Tsingara — succession dynamics are owned by `07`). Weight ×1.5 if Stability ≤ 50. |
 | Headline | "HEAD OF GOVERNMENT DIES IN OFFICE; CABINET MEETS STANDING" |
@@ -956,7 +962,7 @@ TUNING: **PE-EVT-57**
 | Choice C (15 IP + 1 Operative, 10d) | *Delay the vote.* Snap election moves to +120d instead; Stability −3 further; Resistance +4. |
 | Second beat | **EVT-PE-57b — The New Chair** (fires with the snap election's `07` resolution): winner honeymoon: Public Confidence +6; if Choice B's swing decided the outcome (`lastMargin` < 6 pp): `inf.growth.mult ×1.2` (region, 180d). |
 | Managed | Region Stability ≥ 50 within 60d → `crisisManaged`. |
-| Interactions | Elections (07 — snap scheduling, margins), Resistance/Flashpoints, Exposure, Operatives. |
+| Interactions | Elections (07 — snap scheduling, margins; `topple` reads through §7.3's death row — leader replaced without the PC penalty — and arms the §2.3 snap guard alongside the scheduled vote), Resistance/Flashpoints, Exposure, Operatives. |
 
 TUNING: **PE-EVT-58**
 | Field | Value |
@@ -1015,7 +1021,7 @@ TUNING: **PE-EVT-60**
 | Region-specific ≥ 12 (canon identities) | 27: 02 Mbaza, 04 Sonhara, 05 Okaru, 07 Arlenne, 10 Patagora, 12 Ostrenia, 14 Kestrel Isles, 15 Maylaru, 16 Qassara, 17 Tsingara+Arlenne, 21 Kwahari, 22 Solmara, 26 Zerimba, 28 Drazna, 36 Zerimba, 37 Maruwai, 38 Awran, 39 Velgrad, 40 Tsingara, 42 Ashkara, 43 Tirvala, 45 Chandara, 46 Norvela, 47 Meknara, 52 Ashkara+Drazna, 53 Qassara, 59 Sonhara ✓ |
 | Chokepoint disruptions at all three gates | 15 Maylaru Straits, 16 Qassara Canal, 14 Kestrel Air Hub (+24 positive Straits counterpart) ✓ |
 | Valence ≈ 30/45/25 | Positive 17 (01, 03, 04, 05, 06, 21, 22, 24, 25, 26, 32, 37, 41, 50, 52, 53, 58) = 28%; Negative 28 (07–18, 20, 27, 30, 34, 35, 39, 40, 42, 44, 45, 46, 48, 49, 54, 56, 57) = 47%; Mixed 15 (02, 19, 23, 28, 29, 31, 33, 36, 38, 43, 47, 51, 55, 59, 60) = 25% ✓ |
-| Cross-file promises | `breakthrough` ≥ 4 positive-lean (03, 04, 05, 06) per RES-B3 ✓; `closure` family (14, 15, 16, 18) per DIP-A3 ✓; "Straits Closure" / "Canal Blockage" names match ATLAS-GATE tables ✓; `expose` events within +1..+5 band (20: +2.0; 48: +3.0) ✓ |
+| Cross-file promises | `breakthrough` ≥ 4 positive-lean (03, 04, 05, 06) per RES-B3 ✓; `closure` family (14, 15, 16, 18) per DIP-A3 ✓; `topple` events for `07` §2.3 guard (a) / §7.3 (33, 44, 56, 57) ✓; "Straits Closure" / "Canal Blockage" names match ATLAS-GATE tables ✓; `expose` events within +1..+5 band (20: +2.0; 48: +3.0) ✓ |
 
 ### 6.2 IP budget reconciliation with `04-influence-economy.md`
 
@@ -1029,5 +1035,5 @@ All option prices are ≤ 50 IP (max used: 40, EVT-PE-10 B) per `04` §5.4. Even
 
 ## 7. New Canon summary (for merge into `00-canon.md`)
 
-> New Canon: (1) Selection algorithm §1.2, uniform-region default targeting, and `crisis` weights multiplying by `K_chaos`. (2) PE-T01 frequency classes: common/uncommon/rare/unique = base weights 100/45/16/5, cooldowns 90/150/300/— days, per-run caps 6/3/2/1. (3) The 21-day region courtesy lockout (§1.4). (4) PE-T02 choice rules: 7-day auto-resolve to Option A; Option A always free; max 3 pending choices; beats preempt the cadence roll, slip +1 day on collision, ignore cooldowns/caps/lockout, and cancel silently if their condition is false. (5) The `07` hook signatures §1.5. (6) Eleven new event tags (PE-T03): `boom`, `crash`, `strike`, `currency`, `trade-war`, `scandal`, `summit`, `referendum`, `purge`, `incident`, `crisis`. (7) All 60 event names, IDs, triggers, and numbers in PE-EVT-01..60, including: the **Veridian Prize** (EVT-PE-06); the **Stara Bridge** rail crossing in Tirvala (EVT-PE-43); **Expo Orbis**, Qassara's world exposition (EVT-PE-53); **The Vantage Room**, the nine-government shadow summit (EVT-PE-60); the seasonal anchors — Solmara tourist season = Junos–Helion, Zerimba harvest month = Aster, lean months = Ombre–Novem, heating season = Frost–Ender; and the rule that "Straits Closure" (EVT-PE-15) and "Canal Blockage" (EVT-PE-16) are the events that force gate state D referenced by ATLAS-GATE-MAYLARU / ATLAS-GATE-QASSARA, while the Kestrel Air Hub is only ever forced to state C (EVT-PE-14), never closed.
+> New Canon: (1) Selection algorithm §1.2, uniform-region default targeting, and `crisis` weights multiplying by `K_chaos`. (2) PE-T01 frequency classes: common/uncommon/rare/unique = base weights 100/45/16/5, cooldowns 90/150/300/— days, per-run caps 6/3/2/1. (3) The 21-day region courtesy lockout (§1.4). (4) PE-T02 choice rules: 7-day auto-resolve to Option A; Option A always free; max 3 pending choices; beats preempt the cadence roll, slip +1 day on collision, ignore cooldowns/caps/lockout, and cancel silently if their condition is false; visibly-scheduled beats render a **Docketed** chip (region Z3 list + Morning Brief attention row (f)) while hidden-roll beats stay dark until they fire. (5) The `07` hook signatures §1.5, and the event-sourced incumbent adjustment (§2.2) — a POL-T05-style raw-score line consumed at the region's next Count (EVT-PE-19 C, EVT-PE-33 B). (6) Twelve new event tags (PE-T03): `boom`, `crash`, `strike`, `currency`, `trade-war`, `scandal`, `summit`, `referendum`, `purge`, `incident`, `topple`, `crisis` — `topple` carried by EVT-PE-33/44/56/57, arming `07` §2.3 snap guard (a) and §7.3 leader replacement. (7) All 60 event names, IDs, triggers, and numbers in PE-EVT-01..60, including: the **Veridian Prize** (EVT-PE-06); the **Stara Bridge** rail crossing in Tirvala (EVT-PE-43); **Expo Orbis**, Qassara's world exposition (EVT-PE-53); **The Vantage Room**, the nine-government shadow summit (EVT-PE-60); the seasonal anchors — Solmara tourist season = Junos–Helion, Zerimba harvest month = Aster, lean months = Ombre–Novem, heating season = Frost–Ender; and the rule that "Straits Closure" (EVT-PE-15) and "Canal Blockage" (EVT-PE-16) are the events that force gate state D referenced by ATLAS-GATE-MAYLARU / ATLAS-GATE-QASSARA, while the Kestrel Air Hub is only ever forced to state C (EVT-PE-14), never closed.
 

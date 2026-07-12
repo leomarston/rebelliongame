@@ -2,17 +2,19 @@
 
 > **Owns (per canon §7):** the full node list for the **Security** Doctrine tree (canon §3.4: "private forces, policing capture, protection rackets") — costs, prereqs, branches, trade-offs, hidden synergies, regional modifiers — plus the Doctrine-side keys for **holding ground**: `grip.add` at scale, `inf.erosion.mult`, `res.decay.add`, and the dispersal half of the Resistance model (Culture owns prevention; this tree owns what happens after a cell already exists).
 > **Consumes:** modifier stack and registry (`03-simulation.md` §3), Resistance model (`03` §4.2, SIM-T05/T07/T08), Flashpoint machinery (`03` §9.2, SIM-T25), Operation resolution (`03` §7, SIM-T20/T21/T22), Operative pool (`03` §7.1) and the **Operative capacity budget** (`upgrades/intelligence.md`: Intelligence +3 / **Security +3** / Administration +2), cost bands and tier gates (canon §6; `04-influence-economy.md` ECO-T07/T08/T09/T10), Operation EV reference (`04` ECO-T17), regional bonuses ASH-, KWA-, DRA-, PAT-, VEL-, TSI-BONUS and ATLAS-TAGS (`02-world-atlas.md`), conditional doctrine rider rule and hidden synergy system (`upgrades/economy.md`), prevention keys `res.spawn.mult` / `res.tier.threshold.add` (`upgrades/culture.md`), cross-tree-edge rule (`upgrades/media.md`).
-> **Feeds:** `16-balancing.md` (all TUNING tables and the income-ledger extension), `06-resistance.md` (dispersal, threshold, and Cordon hooks), `10-ui-screens.md` (Doctrines tab; slot tokens; Cordon badge), `13-meta.md` (achievement hooks on synergy names), `upgrades/intelligence.md` (The Informant State, cross-listed), `upgrades/administration.md` (Operative budget completion, binding).
+> **Feeds:** `16-balancing.md` (all TUNING tables and the income-ledger extension), `06-resistance.md` (dispersal, threshold, and Cordon hooks; the `crackdown` node-tag membership for RES-T02), `10-ui-screens.md` (Doctrines tab; slot tokens; Cordon badge), `13-meta.md` (achievement hooks on synergy names), `upgrades/intelligence.md` (The Informant State, cross-listed), `upgrades/administration.md` (Operative budget completion, binding).
 >
 > The organization does not argue with a crowd. It owns the square, the permit office, the vans, and the insurance policy on the shop windows.
 
-> New Canon: The Security tree uses a **5/4/3/2/1** tier shape (15 nodes) totaling **478 IP** — the figure already declared by `upgrades/intelligence.md`'s catalog audit (4,588 IP total), a permitted variance from ECO-T07's default ladder inside the canon per-tree envelope of 420–480 IP. Tier gates from ECO-T07 apply unchanged: T2+ requires owning ≥2 nodes of the previous tier **in this tree**; the T5 capstone requires **both** T4 nodes. Per `upgrades/media.md`, a cross-TREE prereq edge (SEC-R2's OR-parent in Economy) satisfies a drawn edge, never a tier gate.
+> New Canon: The Security tree uses a **5/4/3/2/1** tier shape (15 nodes) totaling **478 IP** — the figure carried in `upgrades/intelligence.md`'s catalog audit (4,613 IP total; final matrix `16-balancing.md` BAL-T18a), a permitted variance from ECO-T07's default ladder inside the canon per-tree envelope of 420–480 IP. Tier gates from ECO-T07 apply unchanged: T2+ requires owning ≥2 nodes of the previous tier **in this tree**; the T5 capstone requires **both** T4 nodes. Per `upgrades/media.md`, a cross-TREE prereq edge (SEC-R2's OR-parent in Economy) satisfies a drawn edge, never a tier gate.
 
 > New Canon: **The hydra principle (design rule, binding on this tree and on `16-balancing.md`).** Every Security effect that suppresses Resistance in T3+ nodes must carry a priced cost in **Public Confidence** and/or **Exposure risk**. The math already closes the loop: `pc.daily.add` penalties lower PC, low PC feeds U_occ (`03` §4.2.1) and the SIM-T08 occupied spawn term (I ≥ 40 ∧ PC < 50, +0.06) — cut one head and, unless Media or Culture repairs the trust, two grow back. This tree sells the sword, not the absolution.
 
 > New Canon: **Operative capacity (restated from `upgrades/intelligence.md`, which owns the budget).** Security writes `operative.cap.add` exactly three times: **SEC-F3 (T2), SEC-P5 (T3), SEC-F5 (T4)** — +3 total. With Intelligence's +3 and Administration's +2 the doctrine budget reaches the canon hard max of 10.
 
 > New Canon: New registry keys added to the `03` §3.3 registry: **`op.payload.mult:<opType>`** (×; scales the numeric magnitudes of that Operation's SIM-T22 **success** payload — one-time deltas and rider values — before the crit ×1.5; for Counter-Sweep it scales the reduction term, i.e. `R' = max(0, R − m × (0.25 × R + 5))`; it composes multiplicatively with the payload-side bonuses of ATLAS-TAGS `surveillance-state` (+25%) and KES-BONUS state B) and **`flashpoint.max.escalations.add`** (count; adds to SIM-T25's max-escalations 3 for scoped Flashpoints, evaluated at spawn, result clamped to ≥ 1).
+
+> New Canon: **The `crackdown` node tag (membership owned here; consumed by `06-resistance.md` RES-T02; binding on `16-balancing.md` §13 catalog rules).** Exactly four Security nodes carry the tag — the ones whose machinery a crowd can see: **SEC-P3 Files on Organizers, SEC-P4 Assembly Permits, SEC-P6 Bureau of Public Calm, SEC-F5 The Quiet Legion** (membership table SEC-T23, §2.1). A tagged node is *active* once purchased (§1.2 — permanent, no respec). While ≥ 1 tagged node is active, every region with Public Confidence < 40 takes RES-T02's `res.spawn.add +0.02` (06 owns the row and the key; the surcharge is boolean — owning more tagged nodes does not stack it). `16-balancing.md` must record this node tag in §13's catalog rules beside the Backlash-tags row. This is the hydra principle reaching the spawn roll: the tree's own PC taxes are what push regions under 40.
 
 > New Canon: **Security doctrine income.** SEC-R2's `ip.monthly.add` is hard-capped at **+3 IP/month**. The catalog-wide doctrine income ceiling rises from Economy's 9 (ECN-T22) to **12 IP/month**; expected Security contribution ~30–55 IP per reference run. `16-balancing.md` must fold this into the ECO-T12 lifetime ledger: harvest ceiling moves ≤ 2,090, median ≈ 1,810 — inside canon's 1,200–2,000 band.
 
@@ -26,7 +28,7 @@
 
 - **Strategic role:** the **Grip tree**. Intelligence sharpens the tools; Security holds what the tools take (`upgrades/intelligence.md` §8). It is the catalog's largest writer of `grip.add` and `inf.erosion.mult`, the only tree that disperses *formed* Resistance at scale (`res.decay.add` in four bands — Culture explicitly leaves formed Fronts to this tree), the owner of Counter-Sweep's cost/duration/payload columns (Intelligence owns most of the P side), and the second of three trees that buy Operatives. Where Culture prevents the crowd, Security removes it.
 - **What it does NOT do:** no `inf.growth.*` keys of any kind — Security holds ground, it never takes it; no Exposure scrubbing (`exposure.daily.add` is Economy's Shell branch, `exposure.gain.mult` is Intelligence's); no `intel.daily.add` drains (Intelligence/Technology/Infrastructure); no election machinery (Media/Diplomacy); no route or chokepoint keys (Infrastructure); no positive `pc.daily.add` anywhere — this tree only ever *subtracts* Public Confidence, by design (the hydra principle).
-- **Counters (what beats this tree):** `civic-protest` regions (+20% Resistance growth) multiply against the R3 hydra surcharge; `press-freedom` regions turn P6's crackdown coverage (`event.weight.mult:expose ×1.15`) into real Exposure; the PC taxes feed U_occ exactly where Influence is highest; and nothing here touches The Meridian Files ratchet or Commission Aletheia's tick — Security wins the street and loses the newspaper unless Media/Economy pay the press bill.
+- **Counters (what beats this tree):** `civic-protest` regions (+20% Resistance growth) multiply against the R3 hydra surcharge; `press-freedom` regions turn P6's crackdown coverage (`event.weight.mult:expose ×1.15`) into real Exposure; the PC taxes feed U_occ exactly where Influence is highest; the four `crackdown`-tagged nodes (§2.1) hand RES-T02 a +0.02 spawn surcharge in any region those taxes drive below PC 40; and nothing here touches The Meridian Files ratchet or Commission Aletheia's tick — Security wins the street and loses the newspaper unless Media/Economy pay the press bill.
 - **Built-in tension:** order is rented from the people it is imposed on. The full-tree Dominated-region profile runs Resistance decay +0.12/day against a standing −0.09/day Public Confidence tax — arithmetic that only stays solvent while something else (Media's `pc.daily.add`, Culture's Anthem, plain Stability) refills the trust this tree spends.
 
 ### 1.1 Branches
@@ -66,6 +68,19 @@ TUNING: **SEC-T00 — Security tree roster, costs, prereqs**
 | SEC-X1 | The Velvet Cordon | `the-velvet-cordon` | capstone | T5 | 125 | F5 **and** P6 | `grip.add`, `res.decay.add`, `flashpoint.max.escalations.add`, `heat.add` |
 
 Tier subtotals: T1 = 54 (10+10+10+12+12) · T2 = 78 (15+18+21+24) · T3 = 100 (30+34+36) · T4 = 121 (55+66) · T5 = 125 · **Tree total = 478 IP** (canon envelope 420–480 ✓; matches the catalog figure declared in `upgrades/intelligence.md` ✓; every cost inside its canon band ✓). Operative grants: **SEC-F3 (T2), SEC-P5 (T3), SEC-F5 (T4)** — one per tier, exactly as the shared budget requires.
+
+### 2.1 Node tags
+
+TUNING: **SEC-T23 — `crackdown` node-tag membership (header New Canon; consumed by `06-resistance.md` RES-T02)**
+
+| ID | Node | Tier | Why it reads as a crackdown |
+|---|---|---|---|
+| SEC-P3 | Files on Organizers | T2 | the card index becomes visible the day it is used |
+| SEC-P4 | Assembly Permits | T2 | denied marches — the permit office is the crowd's first locked door |
+| SEC-P6 | Bureau of Public Calm | T4 | enforced calm; the charter says festivals, the streets say otherwise |
+| SEC-F5 | The Quiet Legion | T4 | standing muscle with no anthem — payday is visible from the sidewalk |
+
+**Trigger:** ≥ 1 tagged node owned (active = owned; purchases permanent per §1.2), evaluated per region against Public Confidence < 40. **Effect:** none written by this tree — `06-resistance.md` RES-T02 writes `res.spawn.add +0.02` (region scope, "while condition holds"); boolean, not per-node; the surcharge is 06's write, not a Security node effect, so the Garrison Compact does **not** amplify it in Ashkara. **UI surface:** tagged chips carry a small baton glyph; hover cards read "counts as crackdown (RES-T02)"; the Region panel "unrest drivers" list (06 §2.2) itemizes the source where it applies. **Interactions:** SIM-T08 weekly spawn roll via 06's `res.spawn.add` (pre-difficulty P clamp 0.30); the hydra tax (§7 — F4+R3+P6's −0.09 PC/day in Dominated+ is the engine most likely to push PC under 40); Media/Culture PC repair as counterplay (§8); `16-balancing.md` §13 catalog rules (recorded beside the Backlash-tags row).
 
 ---
 
@@ -180,6 +195,7 @@ TUNING: SEC-F5
 | Trigger | Purchase (permanent, global) |
 | Effect | `operative.cap.add +1` — the tree's **T4 Operative** (with Intelligence's three grants and Administration's two, the doctrine budget completes at the canon hard max of 10); `inf.erosion.mult ×0.90` (global — with F4, Dominated+ regions run ×0.72); `res.decay.add +0.02` (global, all 24 regions) |
 | Trade-off | `heat.add +3` — armies do not exist on paper without a great deal of paper |
+| Tag | `crackdown` (SEC-T23, §2.1) — while owned, regions with PC < 40 take RES-T02's `res.spawn.add +0.02` (`06-resistance.md`) |
 | UI surface | New slot token ("Legion Adjutant"); Grip/Heat bar hovers itemize; Region panel dR/day breakdown gains a global decay line |
 | Interactions | Operative pool (`03` §7.1); erosion stack (`03` §4.1 — full-tree Dominated+ product ×0.648 before K_grip); Heat → Exposure (`03` §6.4, +3 Heat = +0.012%/day); Cohesion overstretch is the tax on actually using the bench (`03` §6.3) |
 
@@ -222,6 +238,7 @@ TUNING: SEC-P3
 | Trigger | Purchase (permanent, global); applies at each Counter-Sweep resolution |
 | Effect | `op.payload.mult:Counter-Sweep ×1.20` (new key, header New Canon) — the SIM-T22 reduction `min(R, 0.25×R+5)` scales ×1.20: `R' = max(0, R − 1.20 × (0.25×R + 5))`; at R 40 the cut deepens 15 → **18**; at R 63 (a Front), 20.75 → **24.9**, landing 38.1 — below the 55 dissolve line and one sweep from Cell |
 | Trade-off | — |
+| Tag | `crackdown` (SEC-T23, §2.1) — while owned, regions with PC < 40 take RES-T02's `res.spawn.add +0.02` (`06-resistance.md`) |
 | UI surface | Counter-Sweep launcher shows the projected post-op R with the multiplier itemized |
 | Interactions | Operation payloads (`03` SIM-T22 — the crit ×1.5 applies after: a crit sweep at R 40 removes 27); composes multiplicatively with `surveillance-state` +25% and KES-BONUS state B (`02`) on the payload side while F3/INT-C2 work the P side — the two sides multiply (`upgrades/intelligence.md` INT-C2); tier hysteresis (`03` §4.2.1) |
 
@@ -235,6 +252,7 @@ TUNING: SEC-P4
 | Trigger | Conditional rider, daily re-evaluation |
 | Effect | `res.tier.threshold.add +4` in every region with Influence ≥ 40 (key and both-directions rule per `upgrades/culture.md` CUL-C5: organization at 24/44/64, dissolution below 19/39/59); `flashpoint.clock.add +3` scope tier-up-source Flashpoints (Standard escalation clock 10 → **13 d**) |
 | Trade-off | — |
+| Tag | `crackdown` (SEC-T23, §2.1) — while owned, regions with PC < 40 take RES-T02's `res.spawn.add +0.02` (`06-resistance.md`) |
 | UI surface | Region panel tier badge shows shifted thresholds; tier-up Flashpoint hover shows the stretched clock with the doctrine source |
 | Interactions | SIM-T07 hysteresis (`03` §4.2.1 — stacks additively with CUL-C5's +3 and `security-heavy`'s +5: a held Velgrad organizes at 32/52/72); Flashpoint escalation (`03` §9.2, SIM-T25 — complementary scope to MED-C4's exposé +3 and TEC-X1's all-source +3); ECO-T03 "resolved before escalation" Windfalls get 3 extra days of window |
 
@@ -262,6 +280,7 @@ TUNING: SEC-P6
 | Trigger | Conditional rider, daily re-evaluation; expose-weight and growth multipliers global, continuous |
 | Effect | In every region with Influence ≥ 40: `stab.daily.add +0.05` (equilibrium Stability ≈ +1.0) and `res.decay.add +0.03`; global: `res.growth.mult ×0.92` |
 | Trade-off | **Hydra**: `pc.daily.add −0.04` in the same Influence ≥ 40 regions (the calm is enforced, and citizens can tell) and `event.weight.mult:expose ×1.15` (global — crackdown stories write themselves) |
+| Tag | `crackdown` (SEC-T23, §2.1) — while owned, regions with PC < 40 take RES-T02's `res.spawn.add +0.02` (`06-resistance.md`); note the node's own PC tax digs toward that line |
 | Hidden | HIDDEN: with INT-C5 arms **The Informant State** (§6) |
 | UI surface | Region panel modifier list ("Bureau of Public Calm: +0.05 Stab, +0.03 R-decay, −0.04 PC"); Reckoning tab expose-weight line shows the ×1.15 in crimson |
 | Interactions | Stability (`03` §4.3) and the Mandate of Silence clock (canon §5.4); U_occ and the SIM-T08 occupied spawn term (`03` §4.2 — the PC tax arms both unless repaired: the tree's signature bill); 08 event weighting (composes multiplicatively with MED-A3 ×0.70 and MED-X1 ×0.85 → net 0.684 where all owned); `security-heavy` PC cap 70 makes the tax cheaper there (`02` ATLAS-TAGS); The Informant State (`upgrades/intelligence.md` INT-T21) |
@@ -374,6 +393,7 @@ TUNING: **SEC-T22 — Whole-tree aggregate deltas (all 15 nodes owned)**
 | Counter-Sweep kit | cost 9 IP (7 w/ TSI reward), 9 d, success +5, payload ×1.20 | P-side and payload-side multiply; Intelligence owns the deep P stack |
 | Flashpoints | clock +3 d (tier-up source); max escalations **1** in I≥60 | stacks with MED-C4 (exposé) and TEC-X1 (all-source) |
 | Hydra tax (`pc.daily.add`) | −0.04 (I≥40) → **−0.09** (I≥60: +F4 −0.03, +R3 −0.02) | PC equilibrium −0.8 / −1.8; feeds U_occ and SIM-T08 |
+| `crackdown` tag (SEC-T23) | 4 nodes tagged: P3, P4, P6, F5 | while any owned: RES-T02 `res.spawn.add +0.02` in PC < 40 regions (06 owns the row; boolean, no stacking) |
 | `event.weight.mult:expose` | ×1.15 global | ×0.684 net with MED-A3+X1 where they overlap |
 | `stab.daily.add` | +0.02 (I≥25) +0.05 (I≥40) → +0.07 stacked (+0.03 Company Store at I≥60) | equilibrium Stability ≈ +1.4 / +2.0 |
 | Income | `ip.monthly.add` ≤ +3; `windfall.ip.mult ×1.05`; `econ.monthly.add +1..+2` I≥60 | ~30–55 IP/run; header income budget binds |
@@ -393,7 +413,7 @@ Reference income: `04` ECO-T11 medians (Day 300 ≈ 400 IP earned, Day 600 ≈ 8
 
 **Build 3 — The Premium (protection economy).** R1 (10) + F1 (12) → R2 (24) + F3 (18) → R3 (36). Total **100 IP**, complete ≈ Day 450 (30 Maris 2042). Windfalls +5%, up to +3 IP/month tribute, +1–2 Economy/month and erosion ×0.90 in everything Dominated — a self-financing garrison. Read the fine print: −0.02 PC/day and the `civic-protest` surcharge mean this build is for Khaldera/Zarova holdings, not for Chandara or Patagora outside Boom windows, unless Culture's Anthem is paying the trust bill.
 
-**The hydra bill (Brutal/Mythic warning).** On Brutal the resistance AI targets your weakest region and the spawn bonus lands before P5's multiplier; every PC point this tree spends is a bigger fraction of a smaller cushion. Budget the counterweight explicitly: MED-A2 (+0.10 PC in Entrenched+) roughly cancels P6's tax alone; Culture's C3 mutes the U_occ term the tax feeds. A Security stack with no PC repair reliably manufactures the Movements it then pays 9 IP each to sweep — the tree functions, the run bleeds.
+**The hydra bill (Brutal/Mythic warning).** On Brutal the resistance AI targets your weakest region and the spawn bonus lands before P5's multiplier; every PC point this tree spends is a bigger fraction of a smaller cushion. Budget the counterweight explicitly: MED-A2 (+0.10 PC in Entrenched+) roughly cancels P6's tax alone; Culture's C3 mutes the U_occ term the tax feeds. A Security stack with no PC repair reliably manufactures the Movements it then pays 9 IP each to sweep — the tree functions, the run bleeds. And once any region slips under PC 40, the `crackdown` tag (§2.1) adds RES-T02's +0.02 to its every weekly spawn roll for as long as the condition holds.
 
 **Capstone timing.** F5 + P6 cost 121 together and complete Security's share of the Operative budget (bench 8 with Intelligence by ≈ Day 800). The Velvet Cordon (125) lands ≈ Day 950–1050: max-1 escalations inside Dominated regions converts the endgame Flashpoint economy from triage into bookkeeping, and K_grip 0.888 plus erosion ×0.575 makes Liberated flips (`06`) arithmetically remote — during The Reckoning, when Intelligence Activity spikes harden every op, holding without acting is the cheapest Exposure policy there is.
 
@@ -410,3 +430,4 @@ Reference income: `04` ECO-T11 medians (Day 300 ≈ 400 IP earned, Day 600 ≈ 8
 | SEC-T20 | Regional riders |
 | SEC-T21 | Hidden synergies |
 | SEC-T22 | Whole-tree aggregates & hydra audit |
+| SEC-T23 | `crackdown` node-tag membership (RES-T02 consumer) |

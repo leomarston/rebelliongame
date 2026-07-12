@@ -1431,9 +1431,11 @@ Per-region neighbor lists (derived; must stay consistent with the table above):
 TUNING: ATLAS-ROUTES
 | Route type | Spread multiplier |
 |---|---|
-| Land border | ×1.0 |
-| Sea route | ×0.7 |
-| Air route | ×0.5 |
+| Land border | ×1.00 |
+| Sea route | ×0.55 |
+| Air route | ×0.40 |
+
+*Multipliers reconciled to `03-simulation.md` SIM-T18 (W_land/W_sea/W_air = 1.00/0.55/0.40) per `16-balancing.md` R-01; 03's worked examples and the Infrastructure tree's route ledger are computed on these values.*
 
 | # | Route | Type | Gate |
 |---|---|---|---|

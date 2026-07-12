@@ -12,7 +12,7 @@
 
 ### 0.1 Screen registry and layer model
 
-Thirteen canonical screens (canon §5.5). Everything except S-01…S-03 and S-13 renders **over the live world map**: the map is the home screen; all else is an overlay.
+Fourteen canonical screens — canon §5.5's thirteen plus S-14 Lexicon, registered as New Canon by `14-tutorial.md` §5 and consumed here. Everything except S-01…S-03 and S-13 renders **over the live world map**: the map is the home screen; all else is an overlay.
 
 | ID | Screen | Layer | Kind |
 |---|---|---|---|
@@ -29,10 +29,11 @@ Thirteen canonical screens (canon §5.5). Everything except S-01…S-03 and S-13
 | S-11 | Statistics | L2 | full-screen overlay sheet |
 | S-12 | Settings | L2 | full-screen overlay sheet |
 | S-13 | End-of-game report | L4 | terminal, full-screen |
+| S-14 | Lexicon | L2 | full-screen overlay sheet (consumes 14 §5) |
 
 Layers (bottom to top): **L0** map canvas (PixiJS) · **L1** HUD chrome (DOM) · **L2** sheets & panels (DOM, one open at a time; opening one closes the previous via its exit transition) · **L3** popups (one visible at a time, §1.6) · **L4** system-terminal surfaces (end-of-game) and flyups/toasts. The simulation never touches the DOM (03 §1.2); every screen consumes EMIT diff events.
 
-> New Canon: the S-01…S-13 registry and the L0–L4 layer model; L2 exclusivity (at most one sheet or panel open; Region panel counts as L2).
+> New Canon: the S-01…S-13 registry and the L0–L4 layer model; L2 exclusivity (at most one sheet or panel open; Region panel counts as L2). S-14 Lexicon is 14 §5's New Canon, consumed here — its content (40 terms, popover behavior) stays owned by `14`.
 
 ### 0.2 Refresh cadence vocabulary
 
@@ -92,6 +93,7 @@ TUNING: **UI-T01 — Global layout metrics**
 | Bottom HUD height | 64 px | 56 px |
 | ORG / WORLD button | 112×64 px | 88×56 px |
 | IP chip / Exposure chip | 128×40 px | 104×36 px |
+| Saturation coin-stack icon (04 §4.4) | 48×20 px | 40×18 px |
 | Bottom-center pill max width | 480 px | 40% viewport |
 | Objectives tray chip (04 §9) | 156×36 px | 128×32 px |
 | Sheet tab bar height | 48 px | 40 px |
@@ -103,10 +105,14 @@ TUNING: **UI-T01 — Global layout metrics**
 | Sparkline | 56×16 px | 48×14 px |
 | Popup width (info/choice) | 520 px | min(70% viewport, 480 px) |
 | Popup width (election report) | 640 px | min(84% viewport, 560 px) |
+| Popup max height (all L3) | viewport height − 2×`sp-5` (11 TOK-T03: 48 px total) | viewport height − 2×`sp-5` |
 | Dossier tab (minimized choice) | 48×96 px | 40×88 px |
+| Dossier tab (viewport height < 480 px) | — | 40×64 px; all 3 pending → single stacked tab + ×N badge |
 | Supported viewport floor | 960×600 | 640×360 |
 
-> New Canon: the metric table above; the 640×360 mobile-landscape support floor.
+**Popup vertical overflow.** Every L3 popup clamps to the max height above. When content exceeds it, the header stamp row and the footer button row pin in place and the body zone scrolls internally (`overflow-y`); the surface behind never scrolls. The rule applies to all §10 variants — it is what keeps the election / succession / congress reports (§10.3) and The Morning Brief (14 §7, 10 stacked rows) legal at the 640×360 floor. Scroll-affordance styling (edge fades, scrollbar art) is handed to `11`.
+
+> New Canon: the metric table above; the 640×360 mobile-landscape support floor; the L3 popup max-height and pinned-chrome overflow rule; the < 480 px dossier-tab compression.
 
 ### 0.6 Global state conventions
 
@@ -165,6 +171,7 @@ Every canonical destination is reachable from the bare Main Map in ≤ 2 interac
 | Achievements | tap gear → tap "Achievements" | 2 |
 | Statistics | tap gear → tap "Statistics" | 2 |
 | Save / export | tap gear → tap "The Archive" group | 2 |
+| Lexicon (S-14, 14 §5) | key `L` · or tap gear → tap "Lexicon" | 1–2 |
 | Ops launcher (selected region) | tap region → tap Operations row | 2 |
 | Event popup (queued) | auto-presents · restore minimized: tap dossier tab | 0–1 |
 | Windfall collection | tap bubble | 1 |
@@ -195,7 +202,8 @@ The simulation never blocks on the UI (03 §1.2 step 3b: "popup queues, sim cont
 | S-09 info popup | **runs** | reference pattern: game keeps moving behind info |
 | S-09 election / succession / congress report | **runs** | S-12 toggle "Pause for the Count" forces pause (default OFF) |
 | S-09 choice popup (front-most) | **auto-pause (soft)** | stores speed; restores on resolve **or** minimize; while minimized the 7-game-day auto-resolve clock (PE-T02) runs |
-| S-10 / S-11 / S-12 (in-run) | **auto-pause (hard)** | restores speed on close |
+| S-09 The Morning Brief | **hard pause on hydration** | presents before speed restores; dismissal restores speed **0** — the player restarts the clock. Explicit exception row consuming 14 §7 |
+| S-10 / S-11 / S-12 / S-14 (in-run) | **auto-pause (hard)** | restores speed on close (S-14 classed here by this doc — 14 §5 is silent on pause) |
 | Full-screen graphs | runs | samples append live to the plot |
 | S-13 End-of-game report | sim terminated | — |
 
@@ -218,6 +226,7 @@ Desktop only; the full map is remappable in a future pass (not at release). Cont
 | `P` | in-run | open Org sheet → Operations |
 | `G` | in-run | open World sheet → Data |
 | `N` | in-run | toggle News archive |
+| `L` | in-run | toggle S-14 Lexicon (consumes 14 §5, TUT-T07) |
 | `R` | in-run | reopen Region panel on last selected region |
 | `F` | in-run | cycle camera across active Flashpoints (MapFocus) |
 | `Z` | in-run | cycle camera across active Windfalls (MapFocus; focused bubble gets the keyboard ring) |
@@ -231,7 +240,7 @@ Desktop only; the full map is remappable in a future pass (not at release). Cont
 | `Tab` / `Shift+Tab` | any overlay | focus next / previous element |
 | `Ctrl+S` | in-run | manual save to the last-used manual slot (toast confirms) |
 
-> New Canon: the complete keyboard map above, including the choice-popup context override.
+> New Canon: the complete keyboard map above, including the choice-popup context override (the `L` binding is consumed from 14 §5, not declared here).
 
 ### 1.6 Popup queue policy
 
@@ -246,6 +255,7 @@ TUNING: **UI-T02 — Popup queue policy**
 | Present next after dismissal | after the exit transition completes (timing in `11`) |
 | Minimized choice tabs | right screen edge, newest on top, max 3 (PE-T02) |
 | Phase-threshold popups (The Meridian Files forms, Commission Aletheia convenes) | class P2 |
+| The Morning Brief (14 §7) | class P2; on CONTINUE hydration presents **before** all queued popups — explicit exception to FIFO-within-class, consuming 14 §7 |
 
 > New Canon: the priority classes, 12-deep bound with P3-only overflow, ink-dot queue indicator, and P2 classing of phase-threshold popups.
 
@@ -266,6 +276,7 @@ TUNING: **UI-T02 — Popup queue policy**
 │                                                                │
 │                   ┌──────────────────┐                         │
 │                   │    NEW GAME      │                         │  Z3 menu stack
+│                   │  WEEKLY CIPHER   │  (hidden pre-verdict)   │
 │                   │    CONTINUE      │                         │
 │                   │   ACHIEVEMENTS   │                         │
 │                   │    SETTINGS      │                         │
@@ -279,14 +290,15 @@ TUNING: **UI-T02 — Popup queue policy**
 | Element | Tap | Hover | Keyboard |
 |---|---|---|---|
 | NEW GAME | → S-02 (TitleDissolve) | underline gold | ↑↓ focus, Enter |
+| WEEKLY CIPHER (consumes 13 §6.3) | → S-02 preloaded with the week's fixed setup | hover card: week number, setup chips, personal best | Enter |
 | CONTINUE | hydrate autosave → S-04 (TitleDissolve) | hover card: org name, emblem, date, Day N, difficulty badge (04 §7) | Enter |
 | ACHIEVEMENTS | → S-10 | — | Enter |
 | SETTINGS | → S-12 (title variant) | — | Enter |
 | ♪ mute | toggle master mute | tooltip | Enter |
 
-**States.** *Empty:* no save → CONTINUE renders locked (§0.6) with hover card "No standing organization." *Loading:* CONTINUE press → InkSettle over the menu until hydration completes (fail → error toast + save-slot picker). *Locked:* n/a beyond CONTINUE. *Error:* corrupt autosave → toast "The archive refuses the page." + the S-12 save-slot list opens so a manual slot can be chosen.
+**States.** *Empty:* no save → CONTINUE renders locked (§0.6) with hover card "No standing organization." *Loading:* CONTINUE press → InkSettle over the menu until hydration completes (fail → error toast + save-slot picker). *Locked:* n/a beyond CONTINUE; WEEKLY CIPHER is **hidden** (not sealed) until the profile's first verdict, then appears below NEW GAME (13 META-T14). *Error:* corrupt autosave → toast "The archive refuses the page." + the S-12 save-slot list opens so a manual slot can be chosen.
 
-**Data bindings.** Save-slot summaries (`localStorage` index) — `open`. Last-run Cipher (03 §2.3) — `open`. Version string — `static`.
+**Data bindings.** Save-slot summaries (`localStorage` index) — `open`. Last-run Cipher (03 §2.3) — `open`. Weekly Cipher entry (week index, setup chips, personal best — 13 §6.3) — `open`. Version string — `static`.
 
 **Transitions.** Enter: cold boot fade (11 owns). Exit: TitleDissolve.
 
@@ -353,6 +365,8 @@ TUNING: **UI-T04 — Emblem picker matrix**
 
 **Difficulty.** Four radio rows with canon §5.3 summaries; Standard preselected; all four available from the first run. Mythic row carries a small skull-seal glyph and the extra line "The Meridian Files begins at Exposure 25."
 
+**Post-FTUE rows (consumes 13 §6/§7).** Two further controls render between Z4 and the Z5 footer once unlocked per 13 META-T14: a small **CIPHER paste field** (hidden until the profile's first verdict) — paste a Cipher to reproduce that run's Day-1 world, blank = random seed (13 §5.4); and the **DIRECTIVES chip row** (hidden until the profile's first victory) — pick up to 2 mutator chips (13 META-T11) with exact-effect hovers; chosen chips repeat on the save-slot label, HUD date chip, and S-13 page 1 (13 §6.2). On a Weekly Cipher launch from S-01 both rows render locked to the week's fixed setup (13 §6.3).
+
 **Interactive elements.**
 
 | Element | Tap | Hover | Keyboard |
@@ -362,6 +376,8 @@ TUNING: **UI-T04 — Emblem picker matrix**
 | RANDOM ⟳ | reroll all axes | — | Enter |
 | Archetype card | select (locked: no-op) | twist text + unlock line | ←→ across rail |
 | Difficulty radio | select | full modifier list | ↑↓ |
+| CIPHER paste field (post-first-verdict, 13 §5.4) | focus/paste | "Share the seed, not the save." | type; Enter commits |
+| DIRECTIVES chip (post-first-victory, 13 META-T11) | toggle mutator (max 2) | exact effect text | ←→ + Enter |
 | CONTINUE | validate name → S-03 | — | Enter |
 | ◀ BACK | → S-01 | — | Esc |
 
@@ -447,9 +463,9 @@ TUNING: **UI-T05 — Start-region advisory**
 │                                                                    │
 │                     [obj chip][obj chip][obj chip]  ▾              │ Z2 objectives tray (04 §9)
 │┌─────────┐ ┌────────────────────────────────────────┐ ┌──────────┐ │
-││ ORG  ⑤ │ │ IP 312 ▲   ORBIS·D204·7/24·WSI 61   EXP 34.2% │ WORLD ②││ Z3 bottom HUD
+││ ORG  ⑤ │ │ IP 312 ⛁⛁⛁ ORBIS·D204·7/24·WSI 61   EXP 34.2% │ WORLD ②││ Z3 bottom HUD
 │└─────────┘ └────────────────────────────────────────┘ └──────────┘ │
-│  big btn     IP chip      center pill      Exposure chip  big btn  │
+│  big btn   IP chip·coins  center pill      Exposure chip  big btn  │
 └────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -470,6 +486,7 @@ TUNING: **UI-T05 — Start-region advisory**
 | ORG button (badge = free Operatives) | → S-05 Overview | long-press → S-05 Doctrines | `O` |
 | WORLD button (badge = elections surfacing ≤30 d, 03 step 9d) | → S-06 World | long-press → S-06 Data | `W` |
 | IP chip | → S-05 Overview | hover card: last 5 credits/debits | `O` |
+| Saturation coin-stack (beside IP chip, 04 §4.4) | show its hover card (touch parity, §0.3) | hover card: "the market absorbs only so much" + exact timed-collection count this 30-day window + reset day (04 ECO-T05) | focusable |
 | Exposure chip | → S-06 Reckoning | hover card: today's net gain, phase, itemized sources (03 §6.1) | tap only (no dedicated key) |
 | Center pill | region mode → S-07; world mode → S-06 | long-press: deselect region (pill → world mode) | `R` |
 
@@ -481,6 +498,7 @@ TUNING: **UI-T06 — HUD refresh and thresholds**
 | Binding | Source | Cadence | Threshold behavior |
 |---|---|---|---|
 | IP counter | 04 §1.1 pipeline | `event` (every credit/debit) | amber at 9,500 with tooltip "reserves near capacity" (04 §1.1) |
+| Saturation coin-stack | 04 ECO-T05 ledger (§4.4) | `event` (timed-Windfall collection; window roll-off) | 3/2/1 lit coins = full/half/quarter tier, unlit coins dimmed; hidden on first runs until first timed collection (14 TUT-T06) |
 | Exposure chip | 03 §6.1 | `diff` | amber blink on any gain ≥ 1.0 that day; underline: none / Ember `#d68f3c` (Pattern) / Crimson `#c23b33` (Reckoning) |
 | Center pill | 03 EMIT | `diff` | — |
 | Date / day | 03 step 1 | `diff` | — |
@@ -514,7 +532,7 @@ TUNING: **UI-T07 — Map interaction**
 
 **Transitions.** Enter: VeilLift (from S-03 or any closing sheet). Exit: SheetRise/VeilDim (to sheets), PanelDock (to S-07), StampLand (popups), ReportIris (to S-13).
 
-**Mobile-landscape.** Top bar 32 px; ticker truncates with fade; objectives tray starts collapsed; ORG/WORLD 88×56; pinch-zoom primary; hover cards via long-press (§0.3).
+**Mobile-landscape.** Top bar 32 px; ticker truncates with fade; objectives tray starts collapsed; ORG/WORLD 88×56; the saturation coin-stack compresses to 40×18 (UI-T01) riding the IP chip's right edge, card via long-press; pinch-zoom primary; hover cards via long-press (§0.3).
 
 ---
 
@@ -570,7 +588,7 @@ Columns: Region · state label · Influence · Resistance (06 disclosure: number
 
 ### 6.3 Operations tab
 
-Top: **Operative pool** — pips `● ● ● ○ ○` (filled = free), caption "Operatives 3/5 free" (canon §3.3: start 2, max 10). Middle: **active op slots** — one card per running Operation: name, target region, progress ring (launch → duration, 03 §7), projected success P with hover breakdown (03's P math itemized), ABORT button (aborting releases the Operative next tick; spent IP is not refunded — per 03 §7 launch-spend). Bottom: **launch rail** — the standard eight (canon §3.5: Infiltrate, Media Blitz, Counter-Sweep, Election Levers, Financial Injection, Leverage Dossier, Disinformation, Extraction) as cards with IP cost, duration, risk band; tapping one enters **target-pick mode**: the sheet drops to half-veil, eligible regions highlight on the map, tap a region to stage, then CONFIRM. Below: **op history log** — last 10 resolutions with stamped OUTCOME seals (success/crit/fail/botch).
+Top: **Operative pool** — pips `● ● ● ○ ○` (filled = free), caption "Operatives 3/5 free" (canon §3.3: start 2, max 10). Middle: **active op slots** — one card per running Operation: name, target region, progress ring (launch → duration, 03 §7), projected success P with hover breakdown (03's P math itemized), ABORT button — shown only until the op's first progress tick completes (03 §7.2: ops are not cancellable after day 1); aborting refunds 50% of the IP spent (04 §5.2) and releases the Operative next tick. After day 1 the button's slot renders the inline reason "Committed — past the first day." instead (same no-dead-buttons rule as launch-disables). Bottom: **launch rail** — the standard eight (canon §3.5: Infiltrate, Media Blitz, Counter-Sweep, Election Levers, Financial Injection, Leverage Dossier, Disinformation, Extraction) as cards with IP cost, duration, risk band; tapping one enters **target-pick mode**: the sheet drops to half-veil, eligible regions highlight on the map, tap a region to stage, then CONFIRM. Below: **op history log** — last 10 resolutions with stamped OUTCOME seals (success/crit/fail/botch).
 
 | Element | Tap | Hover | Keyboard |
 |---|---|---|---|
@@ -578,14 +596,14 @@ Top: **Operative pool** — pips `● ● ● ○ ○` (filled = free), caption 
 | Eligible region (pick mode) | stage target | projected P for THIS region (breakdown) | arrows + Enter |
 | CONFIRM / CANCEL (pick mode) | launch (IP debited, Operative occupied) / exit mode | — | Enter / Esc |
 | Active op card | MapFocus on target | P breakdown, days remaining | Enter |
-| ABORT | confirm dialog → release Operative | consequence text | Enter |
+| ABORT (day-1 window only, 03 §7.2) | confirm dialog → 50% IP refund, release Operative | consequence text (refund amount) | Enter |
 | History row | open its archived resolution popup (read-only) | — | Enter |
 
 Launch-disable reasons render on the card, never as dead buttons: "No Operative free" / "Insufficient IP (needs 25)" / "No valid target" (e.g., Election Levers with no election 15–45 days out, SIM-T20) / "Already active in every valid region".
 
 **Bindings.** Pool, slots, P values — `event` + `diff`. Costs/durations — `static` from 03/04. Eligibility — `diff`.
 
-> New Canon: target-pick mode (half-veil map picking), the ABORT rule (Operative released next tick, no IP refund), and the four launch-disable reason strings.
+> New Canon: target-pick mode (half-veil map picking), the ABORT presentation (the day-1/50%-refund rule itself is 03 §7.2's, consumed unchanged; this doc adds only the Operative-released-next-tick timing and the "Committed — past the first day." disabled-state string), and the four launch-disable reason strings.
 
 ### 6.4 Doctrines tab
 
@@ -600,11 +618,12 @@ Reference pattern: constellation of icon chips with prerequisite lines; side inf
 │ │       hex chips, prereq      │  effect (exact numbers)   │  │
 │ │       lines lit when met)    │  trade-off (red)          │  │
 │ │                              │  synergy chips            │  │
+│ │                              │  income last 30 d: 96 IP  │  │
 │ │                              │  [ ACQUIRE — 18 IP ]      │  │
 │ └──────────────────────────────┴───────────────────────────┘  │
 ```
 
-Node states: **Owned** (ink-filled, gold rim) · **Available** (lit, affordable) · **Unaffordable** (lit outline, cost in crimson) · **Locked** (embossed; prereq lines dim; hover card names the exact missing prereqs/tier gate — `upgrades/economy.md` ECO-T07 gates) · **Tree capstone sealed** (T5 wax seal until both T4s owned where the tree requires it). Purchase is two-step: tap node (select, info panel fills) → tap ACQUIRE (IP debits via 04 §1.1, CounterFlyup, node stamps in; owned auto-collect automations list at the tab's foot per 04 §4.5). Tree rail chips show owned/total ("MEDIA 4/15") and the per-tree Operative-cap contributions where applicable (canon §6).
+Node states: **Owned** (ink-filled, gold rim) · **Available** (lit, affordable) · **Unaffordable** (lit outline, cost in crimson) · **Locked** (embossed; prereq lines dim; hover card names the exact missing prereqs/tier gate — `upgrades/economy.md` ECO-T07 gates) · **Tree capstone sealed** (T5 wax seal until both T4s owned where the tree requires it). Purchase is two-step: tap node (select, info panel fills) → tap ACQUIRE (IP debits via 04 §1.1, CounterFlyup, node stamps in; owned auto-collect automations list at the tab's foot per 04 §4.5). Tree rail chips show owned/total ("MEDIA 4/15") and the per-tree Operative-cap contributions where applicable (canon §6). The info panel foot carries an **"income last 30 d"** line beside the cost chip (04 §6.4 — saving time toward a cost is readable at the point of purchase); cadence `diff` (rolling sum of the trailing 30 days of IP credits).
 
 | Element | Tap | Long-press / hover | Keyboard |
 |---|---|---|---|
@@ -615,7 +634,7 @@ Node states: **Owned** (ink-filled, gold rim) · **Available** (lit, affordable)
 
 **States.** *Empty:* never (trees are static). *Loading:* none. *Locked:* node states above. *Error:* purchase raced by a same-tick IP debit (event option) → ACQUIRE re-validates on tap; on failure the button FieldRefuses and re-renders the true IP.
 
-**Bindings.** Node catalog (`upgrades/*.md`) — `static`. Owned set, IP, affordability — `event`. Reach/Grip/Heat footer — `diff`.
+**Bindings.** Node catalog (`upgrades/*.md`) — `static`. Owned set, IP, affordability — `event`. Income last 30 d (04 §6.4) — `diff`. Reach/Grip/Heat footer — `diff`.
 
 **Transitions (S-05).** Enter: SheetRise+VeilDim. Exit: SheetDrop+VeilLift. Tab: TabSlide. To S-07 via Network row: SheetDrop then PanelDock.
 
@@ -722,23 +741,23 @@ TUNING: **UI-T08 — Data graphs**
 │  Strongman·Paranoid]  [⬤][⬤]  │
 ├Z6 OPS LAUNCHER─────────────────┤
 │ OPERATIVES ●●○○  2/4 free      │
-│ Infiltrate      12 IP · 10d · Low  · P 78%  [LAUNCH]         
-│ Media Blitz     10 IP ·  6d · Low  · P 80%  [LAUNCH]         
-│ Counter-Sweep   18 IP · 12d · Med  · P 61%  [LAUNCH]         
+│ Infiltrate      10 IP · 12d · Low  · P 78%  [LAUNCH]         
+│ Media Blitz      8 IP ·  6d · Low  · P 80%  [LAUNCH]         
+│ Counter-Sweep   12 IP · 10d · Med  · P 61%  [LAUNCH]         
 │ Election Levers 25 IP · 14d · Med  · P 65%  [LAUNCH]         
-│ Financial Inj.  15 IP ·  8d · Low  · P 82%  [LAUNCH]         
-│ Leverage Doss.  30 IP · 20d · High · —  no valid target      
+│ Financial Inj.  18 IP ·  8d · Low  · P 82%  [LAUNCH]         
+│ Leverage Doss.  35 IP · 20d · High · —  no valid target      
 │ Disinformation  20 IP · 10d · Med  · P 64%  [LAUNCH]         
-│ Extraction      25 IP · 15d · High · —  no burned asset      
+│ Extraction      12 IP ·  5d · High · —  no burned asset      
 └────────────────────────────────┘
 ```
 
-*(IP/duration figures in Z6 are illustrative; 03 SIM-T20 and `04` own the real columns — the panel renders whatever they publish, post-Doctrine modifiers.)*
+*(IP/duration figures in Z6 are the base values of 04 ECO-T09 and 03 SIM-T20; those tables own the columns — the panel renders whatever they publish, post-Doctrine modifiers.)*
 
 **Zone rules.**
 
-- **Z0**: tag chips are hexagonal, hover = effect text (02 §2); bonus badge hover = full bonus card; banner slot renders LIBERATED ("the organization's era here is a museum exhibit", 06) or Collapse crack motif.
-- **Z1**: all ten canon region stats (canon §3.2), each 0–100 stat with value + 7-day sparkline + trend arrow; Population shows absolute + trend arrow only; Development is a tier chip; Regional Events render as chips with remaining days (02/08). The Influence bar draws atlas hatch zones (caps/floors, e.g., the Influence-40 floor hatch, "Build the roads" cap). The Resistance row obeys the 06 disclosure ladder: Hidden → "no confirmed network"; Suspected → band + tier badge with "?"; Revealed → exact value + trend; ember pips beneath when unlocked (06 §6). The dI/day expander itemizes growth/spread/erosion (03 §4.1) including the italic-red "unattributed friction" row (06); dR/day likewise (03 §4.2).
+- **Z0**: tag chips are hexagonal, hover = effect text (02 §2); bonus badge hover = full bonus card; banner slot renders LIBERATED ("the organization's era here is a museum exhibit", 06) or Collapse crack motif. The state label carries a small **ledger icon** on states this region has already cashed (04 ECO-T02 — first-transition IP awards are once per region per state); hover itemizes the spent awards; cadence `event`.
+- **Z1**: all ten canon region stats (canon §3.2), each 0–100 stat with value + 7-day sparkline + trend arrow; Population shows absolute + trend arrow only; Development is a tier chip; Regional Events render as chips with remaining days (02/08). The Influence bar draws atlas hatch zones (caps/floors, e.g., the Influence-40 floor hatch, "Build the roads" cap). The Resistance row obeys the 06 disclosure ladder: Hidden → "no confirmed network"; Suspected → band + tier badge with "?"; Revealed → exact value + trend; ember pips beneath when unlocked (06 §6). The dI/day expander itemizes growth/spread/erosion (03 §4.1) including the italic-red "unattributed friction" row (06); dR/day likewise (03 §4.2). The Intelligence Activity row shows the teal `#2e8f9e` **counter-intel icon** whenever A ≥ 60 (03 §4.5); hover: the throttle it signals ("hostile counter-intelligence — Influence growth damped, op success penalized"); threshold checked at cadence `diff`.
 - **Z2**: one slot for the region's atlas meter where one exists (Court Ledger bar, Mosaic meter, Boom-Bust dial, Corridor Load counter, Standing, carnival countdown — definitions in `02`).
 - **Z3**: region-scoped modifier list — source, value, remaining days (03 §3.4; election riders and policies itemized per 07).
 - **Z4**: the election card exactly per 07 §2.2/§3: state name (Docket / The Stump / The Count / The Settling), "Next vote: <date>" or countdown, SNAP stamp, suspended row where applicable, vessel chip highlighted gold, BACK A BLOC dropdown (the four eligible non-hostile parties), poll sparkline with MoE on hover, projected turnout, itemized swing lines with sources and expiry, Research-gated Forecast strip. Autocracies swap in the succession/congress card (window state, faction rows, Install button when Court Ledger ≥ 60 — 07 §8).
@@ -836,7 +855,7 @@ TUNING: **UI-T10 — News archive rendering**
 
 ## 10. S-09 Event popups
 
-**Purpose.** The game speaks: information, dilemmas, and election nights. Three variants on one skeleton — dark translucent card, paper-grain, ink stamps (canon §5.7). Queue policy per §1.6; pause semantics per §1.4.
+**Purpose.** The game speaks: information, dilemmas, and election nights. Three variants on one skeleton — dark translucent card, paper-grain, ink stamps (canon §5.7). Queue policy per §1.6; pause semantics per §1.4; vertical overflow per §0.5 (max height = viewport − 2×`sp-5`; stamp row and footer buttons pinned, body scrolls — binding on the report variants and on The Morning Brief, 14 §7).
 
 ### 10.1 Info popup
 
@@ -886,40 +905,43 @@ Layout is `07-politics-elections.md` §6, consumed unchanged: stamp row ▣ ELEC
 
 **Transitions.** Enter: StampLand. Exit: PopupFade (info), DossierTuck/DossierPull (choice), StampLand-out (reports). [OPEN REGION]: → PanelDock + MapFocus.
 
-**Mobile-landscape.** Widths per UI-T01; option cards min 44 px tall; dossier tabs 40×88 on the right edge above the WORLD button.
+**Mobile-landscape.** Widths per UI-T01; option cards min 44 px tall; dossier tabs 40×88 on the right edge above the WORLD button. At viewport heights < 480 px (which includes the 640×360 floor) tabs compress to 40×64 px (UI-T01), and when all 3 are pending they collapse to a single stacked tab with a ×N count badge (tap restores the newest; DossierPull the rest in order). The stack keeps ≥ 8 px clearance from both the WORLD button and the top bar, so it never collides with the queue-dot row, the objectives tray, or the Exposure chip.
 
 ---
 
 ## 11. S-10 Achievements
 
-**Purpose.** The trophy wall — wax seals in a dossier. Catalog (60+) owned by `13-meta.md`; this screen owns presentation.
+**Purpose.** The trophy wall — wax seals in a dossier. Catalog (66 seals, ACH-01…ACH-66; the count and every criterion are owned by `13-meta.md` §1) — this screen owns presentation.
 
 **Wireframe.**
 
 ```
 ┌──────────────────────────────────────────────────────────[X]──┐
-│  ACHIEVEMENTS ▸  · RECORDS        EARNED 23/64   [ALL][EARNED][SEALED] │
+│  ACHIEVEMENTS ▸  · RECORDS        EARNED 23/66   [ALL][EARNED][SEALED] │
 │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                    │
 │  │seal│ │seal│ │////│ │▒▒▒▒│ │seal│ │////│   grid, 6-up       │
 │  └────┘ └────┘ └────┘ └────┘ └────┘ └────┘                    │
 │   name    name  sealed REDACTED name  sealed                   │
+│  LEGACY LEDGER   ◈ 16 MARKS   [OPEN THE CATALOG ▾]  (13 §6.4)  │
 └────────────────────────────────────────────────────────────────┘
 ```
 
 - Header toggle `ACHIEVEMENTS ▸ · RECORDS` swaps to S-11 in place (TabSlide) — the two meta screens are siblings behind one surface, keeping both ≤2 interactions from the map via S-12.
 - Earned: full-color seal + earn date (canon calendar) + run name on hover. Unearned: embossed outline "sealed" + criteria text. **Hidden** achievements render `▒ REDACTED ▒` until earned (13 flags which).
 - Earn moment (in-run): SealPress toast above the bottom HUD; tapping the toast opens this screen focused on the seal.
+- **Legacy Ledger footer strip** (consumes 13 §6.4): Marks balance + a catalog drawer. Visible from install, sealed until the first Legacy Marks are earned (hover: "The ledger opens when there is something to spend."). Catalog contents, prices, and the never-power rule are 13's; this strip owns only placement and the drawer gesture.
 
 | Element | Tap | Hover | Keyboard |
 |---|---|---|---|
 | Seal | flip card: criteria, earn date, rarity %app-local | name + one-liner | arrows + Enter |
 | Filter chips | filter grid | — | ←→ |
 | RECORDS toggle | → S-11 | — | `E` |
+| Legacy Ledger strip | open/close the catalog drawer (13 §6.4) | Marks balance; sealed-state line pre-first-Marks | Enter |
 | X | back (S-04 or S-01, whence it came) | — | Esc |
 
-**States.** *Empty:* fresh install → all sealed, header "EARNED 0/64". *Loading:* meta store read (InkSettle, first open only). *Locked:* sealed/REDACTED presentation. *Error:* meta store unreadable → read-only grid from save-embedded flags + storage toast.
+**States.** *Empty:* fresh install → all sealed, header "EARNED 0/66", Ledger strip sealed. *Loading:* meta store read (InkSettle, first open only). *Locked:* sealed/REDACTED presentation; Ledger strip sealed pre-first-Marks (13 META-T14). *Error:* meta store unreadable → read-only grid from save-embedded flags + storage toast.
 
-**Bindings.** Catalog (`13`) — `static`. Earned flags — `open` (+ `event` for in-run earns).
+**Bindings.** Catalog (`13`) — `static`. Earned flags — `open` (+ `event` for in-run earns). Marks balance / Ledger purchases (13 §6.4) — `open` + `event`.
 
 **Transitions.** Enter: SheetRise+VeilDim (in-run) / TitleDissolve (from S-01). Exit: SheetDrop / TitleDissolve. Toggle: TabSlide.
 
@@ -986,16 +1008,21 @@ Six categories are canonical here: **TENURE, TERRITORY, OPERATIONS, BALLOTS, THE
 ┌──────────────────────────────────────────────────────────[X]──┐
 │  SETTINGS                                                      │
 │  SOUND      Master ▮▮▮▮▮▮▯▯ · Music ▮▮▮▮▯▯ · Effects ▮▮▮▮▮▯    │
-│  DISPLAY    Map labels [Full|Sparse|Off] · Colorblind assist ⬡ │
+│             Haptics ⬡                                          │
+│  DISPLAY    Map labels [Full|Sparse|Off]                       │
+│             Colorblind assist [Off|Patterns|Reinked]           │
 │             Reduced motion ⬡ · UI scale [90|100|110%]          │
 │  GAMEPLAY   Hold the Room (pause on sheets) ⬡                  │
 │             Pause for the Count (election reports) ⬡           │
 │             Pause auto-collect (04 §4.5) ⬡ · Edge pan ⬡        │
+│             Guidance [Attentive|Measured|Silent] · [RE-ARM TIPS]│
+│             Lexicon underlines ⬡                               │
+│             Assists: Slow Burn (0.5× speed) ⬡ · Long Fuse ⬡    │
 │  THE ARCHIVE  Autosave: Day 200 · 12 Serot 2041   [SAVE NOW]   │
 │             Slot I / II / III (name·emblem·date·difficulty)    │
 │             [EXPORT DOSSIER (JSON)] [IMPORT] · Cipher: A7QK-…  │
 │             [ABANDON RUN]                                      │
-│  META       Achievements › · Statistics › · Credits ›          │
+│  META       Achievements › · Statistics › · Lexicon › · Credits ›│
 └────────────────────────────────────────────────────────────────┘
 ```
 
@@ -1013,12 +1040,15 @@ TUNING: **UI-T11 — Save system**
 
 > New Canon: 1 autosave + 3 manual slots, the Dossier Export name/filename, and the type-to-confirm ABANDON RUN (recorded as resignation).
 
-**Other rows.** Colorblind assist = overlay patterns on map states (stripes for Contested, dots for Defiant — pattern art owned by `11`), never a palette swap that breaks canon §5.6. Cipher = the run seed as a shareable string (03 §2.3). Meta rows route to S-10/S-11 (the §1.2 two-tap paths).
+**Other rows.** Colorblind assist is a three-state control — off / **Patterns** (overlay geometry on map states: stripes for Contested, dots for Defiant — pattern art owned by `11` AXS-T02) / **Reinked** (full palette swap, patterns auto-enabled — 11 §6.2 AXS-T03); the canon §5.6 palette stays the default, and Patterns never swaps it (consumes 11 §6.2). **Haptics** toggle (SOUND group) = master switch for the Vibration-API haptics, default ON where supported (consumes 11 §7). **Guidance** `[Attentive|Measured|Silent]` selector and the **[RE-ARM TIPS]** action (resets consumed once-tips for this run) — consumes 14 §6 (TUT-T08) and 14 §3.1. **Lexicon underlines** toggle (default ON pre-`ftueComplete`, OFF after) and the META **Lexicon ›** row routing to S-14 — consumes 14 §5 (TUT-T07). **Assists** row: Slow Burn (adds a 0.5× speed, 2000 ms/tick) and Long Fuse — consumes 13 §4.2 (META-T07; achievement-affecting assists show the quill glyph on the HUD date chip, owned there). Cipher = the run seed as a shareable string (03 §2.3). Meta rows route to S-10/S-11/S-14 (the §1.2 two-tap paths).
 
 | Element | Tap | Hover | Keyboard |
 |---|---|---|---|
 | Sliders | drag | value | ←→ |
 | Toggles | flip | exact rule text | Enter |
+| Guidance / Colorblind selectors | pick state | mode rule text (14 §6 / 11 §6.2) | ←→ |
+| RE-ARM TIPS | re-arm consumed once-tips (14 §3.1) | — | Enter |
+| Lexicon › | → S-14 (14 §5) | — | Enter |
 | SAVE NOW / slot | save / load-or-overwrite dialog | slot summary | Enter |
 | EXPORT / IMPORT | file download / picker | — | Enter |
 | ABANDON RUN | confirm flow | — | Enter |
@@ -1090,9 +1120,9 @@ TUNING: **UI-T12 — Legacy conversion**
 ## 15. Consolidation and handoffs
 
 - **Numeric authority here:** the twelve `TUNING:` tables UI-T01 (layout metrics, §0.5), UI-T02 (popup queue, §1.6), UI-T03 (Registrar, §3), UI-T04 (emblem matrix, §3), UI-T05 (start advisory, §4), UI-T06 (HUD refresh, §5), UI-T07 (map interaction, §5), UI-T08 (data graphs, §7.3), UI-T09 (sparklines/trends, §8), UI-T10 (news archive, §9), UI-T11 (save system, §13), UI-T12 (Legacy conversion, §14) — consolidate verbatim into `16-balancing.md`.
-- **To `11-ui-components-animation.md`:** every Transition Name Registry entry needs timing/curve; long-press threshold; ticker crawl behavior; colorblind overlay pattern art; reduced-motion variants; InkSettle, SealPress, FieldRefuse.
+- **To `11-ui-components-animation.md`:** every Transition Name Registry entry needs timing/curve; long-press threshold; ticker crawl behavior; colorblind overlay pattern art; reduced-motion variants; InkSettle, SealPress, FieldRefuse; L3 popup scroll-affordance styling (edge fades, scrollbar art — §0.5 overflow rule).
 - **To `09-news-feed.md`:** ticker/archive wording, playlist rotation, item model, categories, and retention are 09's; this doc fixes only the S-08 geometry, the masthead label "THE ORBIS WIRE", and the empty-state line.
 - **To `13-meta.md`:** achievement catalog + hidden flags; statistics row lists under the six categories; Legacy Marks spending; RESIGNATION record type; archetype-select unlock flags.
 - **To `14-tutorial.md`:** The Secretary's S-03 bubble script; onboarding pins on the objectives tray and first Windfall.
-- **To `15-architecture.md`:** screen IDs S-01…S-13, layer model L0–L4, diff-event subscription lists per binding table.
-- **Consumed unchanged (no restatement):** 07 §6 report layout and +/− convention; 04 §4.3 Windfall hit geometry and pointer-down rule; PE-T02 choice rules; SIM-T01 autosave cadence; 06 disclosure ladder.
+- **To `15-architecture.md`:** screen IDs S-01…S-14, layer model L0–L4, diff-event subscription lists per binding table.
+- **Consumed unchanged (no restatement):** 07 §6 report layout and +/− convention; 04 §4.3 Windfall hit geometry and pointer-down rule; PE-T02 choice rules; SIM-T01 autosave cadence; 06 disclosure ladder; 03 §7.2 op-abort rule (day-1 window, 50% refund); 04 §4.4/ECO-T05 saturation coin-stack semantics; 04 ECO-T02 cashed-ledger icon; 03 §4.5 counter-intel icon threshold; 04 §6.4 income-last-30-d line; 14 §5 Lexicon registrations (S-14, key `L`, the two S-12 Lexicon rows); 14 §6 Guidance matrix + RE-ARM TIPS; 14 §7 Morning Brief; 11 §6.2 two-level Colorblind assist; 11 §7 Haptics toggle; 13 §4.2 assist toggles; 13 §6/§7 Weekly Cipher entry, Cipher paste field, DIRECTIVES row, and Legacy Ledger strip.
